@@ -48,7 +48,8 @@ New flow `src/retro/` (imports itself and `shared` only, as `architecture.test.t
 
 | Path | Responsibility | New / changed |
 |---|---|---|
-| `src/retro/retro-history.ts` | Reads git: commits with their hunks, `blame` of the removed lines, tags, shallow state | New |
+| `src/retro/retro-history.ts` | Reads git: commits with their hunks, `blame` of the removed lines, tags | New |
+| `src/retro/retro-shallow.ts` | Whether the clone is shallow and how many days of history it lacks | New |
 | `src/retro/retro-corrections.ts` | From that, the corrections: age, test touched, chains, released, not traceable | New |
 | `src/retro/retro-sessions.ts` | Finds and reads Claude Code's session records, only the allowed fields | New |
 | `src/retro/retro-cost.ts` | Cost and time per block, agent and model; reconciliation; rate card | New |
@@ -130,7 +131,8 @@ Proposed by the planner and approved by the user with the plan (29/11/2026).
 
 | # | Name | Intent | Main files | Est. lines | Covers |
 |---|---|---|---|---|---|
-| S1 | Reading the history | Commits with hunks, blame of removed lines, tags, shallow state | `retro-history.ts` | ~170 | R2, R5 |
+| S1 | Reading the history | Commits with hunks, blame of removed lines, tags (278 lines built) | `retro-history.ts` | ~280 | R2 |
+| S1b | Shallow clones | Whether the clone is shallow and how many days are missing | `retro-shallow.ts` | ~70 | R5 |
 | S2 | The corrections | Candidates, age, test touched, chains, released, not traceable | `retro-corrections.ts` | ~250 | R1, R2, R3, R4 |
 | S3 | Session records | Find the folders, read only the allowed fields | `retro-sessions.ts`, fixtures | ~150 | R11, R25 |
 | S4 | Step marks | `retro mark`, `steps` in the state and its schema, one line in each agent | `retro-mark.ts`, schema, 5 agents | ~110 | R12 |
@@ -144,16 +146,29 @@ Proposed by the planner and approved by the user with the plan (29/11/2026).
 | S12 | Documentation | `docs/retro.md`, README, design, cli, CHANGELOG, block-close offer | docs | ~280 | R24, R27 |
 | S13 | The two real runs | ai-dev-toolkit and project A run; cost measured; of project A only what the maintainer agrees to publish | docs, examples | ~120 | R28 |
 
-About 2,520 production lines in 13 sections, 13 PRs in a stack. Tests are not counted.
+About 2,520 production lines in 14 sections, 14 PRs in a stack. Tests are not counted.
 
 ### S1 · Reading the history
 
 - **Goal:** the git facts the analysis needs, read once: non-merge commits with their hunks (tests,
   documentation, lockfiles and generated files left out), `blame` for the removed lines of each hunk
-  (whitespace and moves ignored), the tags, and whether the clone is shallow and from which date.
+  (whitespace and moves ignored; one `git blame` per file and commit), and the tags. The first plan
+  also put the shallow state here; with it the section was 336 lines, so it moved to S1b.
 - **Depends on:** —
 - **Done when:** on a temp repository with a known history, each removed line is traced to the commit
-  that wrote it, and a shallow clone reports how many days are missing.
+  that wrote it. Measured on a 779-commit history: 10.8 s with 8 blames at a time (23.2 s with 1);
+  `retro.maxHunks` stays at 200 (it leaves out 12 commits, 1.5%).
+
+### S1b · Shallow clones
+
+- **Goal:** `readShallow`: whether the clone is shallow, the date of its oldest commit and how many
+  days before it the project began. The first commit is asked of `origin` with a commits-only fetch
+  (`--filter=tree:0`) into a temporary bare repository that is deleted afterwards: nothing is fetched
+  into the project and no file content is downloaded. If origin cannot be reached the span is
+  «unknown», never guessed.
+- **Depends on:** S1
+- **Done when:** a depth-1 clone of a temp repository with a known first date reports the missing
+  days, fetches nothing into the clone, and reports «unknown» when origin is out of reach.
 
 ### S2 · The corrections
 
@@ -281,7 +296,7 @@ Tests name the requirement they cover (`R2: …`), as `aidt check` expects.
 | R2 | `src/retro/retro-history.test.ts › R2: each removed line is traced to the commit that wrote it` | integration | S1 |
 | R3 | `src/retro/retro-corrections.test.ts › R3: age, test touched, chain and released` | unit | S2 |
 | R4 | `src/retro/retro-corrections.test.ts › R4: a commit that only adds lines is counted as not traceable` | unit | S2 |
-| R5 | `src/retro/retro-history.test.ts › R5: a shallow clone says how many days are missing` | integration | S1 |
+| R5 | `src/retro/retro-shallow.test.ts › R5: a shallow clone says how many days are missing` | integration | S1b |
 | R5 | `src/retro/retro.command.test.ts › R5: --unshallow fetches; without it nothing is fetched` | integration | S7 |
 | R6 | `src/retro/retro-records.test.ts › R6: passes, findings and who caught each; a missing record is not zero` | unit | S6 |
 | R7 | `src/retro/retro-records.test.ts › R7: a correction on a file a lesson cites is "a lesson existed"` | unit | S6 |
@@ -330,7 +345,7 @@ Tests name the requirement they cover (`R2: …`), as `aidt check` expects.
   change of format shows up as a test to update, not a wrong figure.
 - **Blame on a long history is slow.** One pass per hunk over a few hundred commits took seconds in
   the prototype; it grows with the history. Mitigations: since-last-retro windows, `maxHunks`, and a
-  progress line. S1 measures it on project A's history and sets the cap from that.
+  progress line. S1 measured it on a long private history (779 commits, 18,439 hunks): 10.8 s at 8 blames at a time, about 0.6 ms per hunk, so it grows linearly with the history. The cap stays at 200: it leaves out 1.5% of the commits, which hold 37% of the removed lines, the bulk changes.
 - **Candidates are not verdicts.** A refactor of yesterday's lines looks like a correction. The report
   says «candidates» and the agent reads them before concluding anything.
 - **Squashed or rebased history** makes every age 0: it says so and still gives tests and chains.

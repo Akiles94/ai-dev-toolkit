@@ -1,6 +1,6 @@
 # retro · A retrospective that learns from the project and feeds the workflow
 
-> Branch: `claude/admiring-gates-ttg92l` · Source: conversation with the maintainer, 27/11/2026 · Mode: full · Status: approved (27/11/2026)
+> Branch: `claude/admiring-gates-ttg92l` · Source: conversation with the maintainer, 27/11/2026 · Mode: full · Status: approved (27/11/2026; R10, R19 and R28 reworded and R30 added when the plan was approved, 29/11/2026)
 
 ## Goal
 
@@ -11,25 +11,25 @@ not made twice and each agent runs on the model it needs.
 
 ## Context
 
-- **Today the loop is manual.** In the first real project (Expelier), a mistake becomes a rule only
-  when someone notices: 162 entries in `.context/gotchas.md` (69 KB) were added by hand in 10 days,
-  and the last lesson (commit `3ec9bf0`, catalogue time rules) reached the reviewer's checklist, the
+- **Today the loop is manual.** In the first real project (a private project, called «project A» here because this repository is public), a mistake becomes a rule only
+  when someone notices: 162 entries in a gotchas file (69 KB) were added by hand in 10 days,
+  and the last lesson (a commit about time rules in its catalogue) reached the reviewer's checklist, the
   QA's brief and the plan check one by one. Nothing reads across blocks to find what repeats.
-- **There is a before the workflow.** None of Expelier's 40 task folders has a spec or a
+- **There is a before the workflow.** None of project A's 40 task folders has a spec or a
   state; ai-dev-toolkit itself has no `.aidt/` and 175 commits. The retro must work from git alone
   and get better as records appear.
 - **Git alone already says useful things.** On ai-dev-toolkit, tracing each of the 28 `fix` commits
   back to the commit that wrote the lines it changed shows a chain of five `qa` fixes, each
   correcting the previous one (proxy, end of a walk, cut answers), and chains of three in `demo` and
   `context`, all on background processes, proxies and Ctrl+C. Four fixes touched no test. But
-  Expelier's 89 subjects starting with «The…» show that a project's commit messages cannot be relied
+  Project A's 89 subjects starting with the same word show that a project's commit messages cannot be relied
   on to say which commits are fixes.
 - **Cost and model are recorded, just not in the repository.** Claude Code writes, on the
   developer's machine, every message with its model, its tokens (fresh input, cache reads, cache
   writes, output), its branch and its time. One session already shows a model switch halfway
   (40 messages on one model, 9 on another). It does not say which toolkit agent was running, and
   GitHub Copilot leaves no such record. Git only keeps the session's model as a commit trailer
-  (Expelier: 233 commits with one model, 19 with another), which mixes every agent of the session.
+  (project A: 233 commits with one model, 19 with another), which mixes every agent of the session.
 - **The toolkit installs prompts the project edits.** `aidt add` never overwrites a file the project
   has, so lessons written into an agent's file split the project from the toolkit's updates.
 
@@ -63,9 +63,11 @@ not made twice and each agent runs on the model it needs.
 
 - **R9** With Claude Code's session records on the machine, the report gives, per block, per agent
   and per model: tokens (fresh, cached, output), cost at API prices, and agent time.
-- **R10** Cost is tokens times a price table: dated, shipped with the toolkit, overridable in
-  `.aidt/config.json`. It warns when the table is older than 90 days. A model with no price shows
-  its tokens and «unpriced», never $0.
+- **R10** Cost is what Claude Code recorded for the session, per model, split between agents by
+  their tokens and shown with the gap to the recorded total. Where it recorded none, cost is tokens
+  times a dated rate card (shipped with the toolkit, overridable in `.aidt/config.json`) and says
+  «estimated». It warns when the rate card is older than 90 days. A model with no rate shows its
+  tokens and «unpriced», never $0.
 - **R11** When the records are not there (another machine, a cloud session that ended, Copilot) the
   report says what is missing and shows only what is known. It never fills the gap with an estimate
   shown as a measure.
@@ -91,7 +93,8 @@ not made twice and each agent runs on the model it needs.
   area. An agent reads only the lessons for the code its task touches, so reading does not grow
   with the number of lessons. The retro never edits the toolkit's agent files.
 - **R19** Each lesson has an id, the evidence that created it, its date, and what would show it
-  worked. The lessons stay inside the context budget `aidt context check` already enforces.
+  worked. What an agent loads for its task has its own size budget (default 1,500 tokens), which
+  the retro checks; the lessons are read on demand and are not part of what every session reads.
 - **R20** The next retro judges each lesson: the mistake repeated → propose to make it mechanical or
   move it earlier; it did not repeat over several blocks and a mechanical check covers it → propose
   to delete the text.
@@ -117,34 +120,43 @@ not made twice and each agent runs on the model it needs.
   does step by step, a real run, cost and model measured and how, its limits), a row in the
   README's table and quick start, its section in `docs/design.md`, its commands in `docs/cli.md`,
   and an entry in the CHANGELOG.
-- **R28** The documentation's two real runs are ai-dev-toolkit (git only) and Expelier (full
-  records), kept in full in the examples repository, with their cost measured as the README's
-  «How these numbers were measured» describes.
+- **R28** The documentation's two real runs are ai-dev-toolkit (git only) and a second project with
+  full records, kept in the examples repository, with their cost measured as the README's «How these
+  numbers were measured» describes. The second project is private: of its run, only what the
+  maintainer has agreed to publish appears, and the fixtures hold the content of no project.
 - **R29** `npm run verify` stays green: its tests cover each requirement above, and the product's
   agent and templates are covered like the other products'.
+
+**Its own cost**
+
+- **R30** The retro's own cost is bounded: the digest has a size budget (default 8,000 tokens) in
+  which the most significant candidates come first and the rest are only counted, and the agent
+  opens at most a set number of candidate diffs (default 15). Both are settings.
 
 ## Acceptance criteria
 
 | Req | Given | When | Then |
 |---|---|---|---|
 | R1, R2 | ai-dev-toolkit: 175 commits, 28 starting with `fix`, no `.aidt/` | `aidt retro` | A report with the chains found (the five `qa` fixes among them), the 4 corrections without a test, and no mention of «workflow records not found» as an error |
-| R2 | Expelier: 89 subjects start with «The…», among them «Recordármelo sends the day once when tapped twice at once» | `aidt retro` | That commit is among the corrections because it rewrites 24 lines written the same day (26/11) by «Every date of the app can be picked in a calendar», though its subject has no `fix` |
+| R2 | Project A: 89 subjects start with the same word, among them one saying a reminder is sent once when tapped twice at once | `aidt retro` | That commit is among the corrections because it rewrites 24 lines written the same day by another commit, though its subject has no `fix` |
 | R3 | A correction 5 days after a commit written on 10/11, with a release on 12/11 | `aidt retro` | It is listed as «reached a release»; a second one corrected the same day it was written is listed as «never left the branch» |
 | R4 | 4 of the 28 `fix` commits only add lines, among them `fix(cli): stop quietly when the reader of the output goes away` | `aidt retro` | Those 4 are counted under «not traceable» and the other 24 are analysed |
-| R5 | Expelier's clone is shallow and starts on 17/11/2026, the project on 04/11/2026 | `aidt retro` | «Partial history: the first 13 days are missing»; offers `git fetch --unshallow`; on «no», all totals carry «since 17/11» |
-| R6 | Expelier's task `claude-f6-textos-portada-privacidad-ox4289` with its QA reports and 3 passes | `aidt retro` | Its passes, its findings by severity and who caught each; a project without `review/` shows «not available» there, not 0 |
-| R7 | A mistake about a missing `exists` guard, and a lesson about it already in `.context/gotchas.md` | `aidt retro` | It is listed under «a lesson existed»; a mistake with no related lesson, under «no lesson covers it» |
+| R5 | Project A's clone is shallow and starts on 17/11/2026, the project on 04/11/2026 | `aidt retro` | «Partial history: the first 13 days are missing»; offers `git fetch --unshallow`; on «no», all totals carry «since 17/11» |
+| R6 | A task of project A with its QA reports and 3 passes | `aidt retro` | Its passes, its findings by severity and who caught each; a project without `review/` shows «not available» there, not 0 |
+| R7 | A mistake about a missing `exists` guard, and a lesson about it already in its gotchas file | `aidt retro` | It is listed under «a lesson existed»; a mistake with no related lesson, under «no lesson covers it» |
 | R8 | A retro made on 20/11, and 6 new commits since | `aidt retro` | Only those 6 are examined; with none: «Nothing new since the retro of 20/11» |
 | R9, R12 | A block where the refiner ran 14:00–14:05 on one model and the builder 14:05–14:40 | `aidt retro` | One row per agent with its tokens, model, cost and 5 min / 35 min of time |
-| R10 | A model released after the price table's date | `aidt retro` | Its tokens appear with «unpriced» and a note to update the table; the block's total says «incomplete», not a lower number |
-| R10 | A price table dated 140 days ago | `aidt retro` | A warning that it is older than 90 days, naming the config key that overrides it |
+| R10 | A model with no row in the rate card | `aidt retro` | Its tokens appear with «unpriced» and a note to update the rate card; the block's total says «incomplete», not a lower number |
+| R10 | A session whose record says it cost $1.91 over two models | `aidt retro` | The block's total is $1.91, split by agent, with the gap between the split and that total shown |
+| R10 | A rate card dated 140 days ago | `aidt retro` | A warning that it is older than 90 days, naming the config key that overrides it |
 | R11 | A block built in a cloud session that is gone | `aidt retro` | «No session records for this block: cost and model unknown», its review figures still shown |
 | R12 | A session that changed model after message 40 of 49 | `aidt retro` | The first 40 priced on one model and the last 9 on the other |
 | R13 | 3 corrections of a kind, minimum 5 | `aidt retro` | «3 cases: not enough data for a trend» and the 3 listed |
 | R14 | Any project | `aidt retro` | The report contains no author name or email |
+| R30 | A history with 300 candidates and a budget of 8,000 tokens | `aidt retro` | The digest holds the heaviest within the budget and says «+N more, counted only»; the agent opens at most 15 diffs |
 | R16 | Findings: 4 corrections of date rules the plan never listed | `aidt retro` | One proposal for the plan check's list, citing the 4 commits |
 | R17 | The finding «a focused title shows a box» | `aidt retro` | It proposes a test that fails on the box, before any text |
-| R18 | 162 lessons, a task that touches only `src/checkout` | An agent starts the task | It reads the lessons of that area and the general ones, not the 162 |
+| R18 | 162 lessons, a task that touches only `src/orders` | An agent starts the task | It reads the lessons of that area and the general ones, not the 162 |
 | R20 | A lesson added on 20/11; its mistake appears again on 25/11 | The next `aidt retro` | It is marked «did not work» with both dates, and proposes a mechanical check |
 | R21 | The reviewer on the default tier; 3 sections with 2 passes each and no escaped defects, then the tier raised | The next `aidt retro` | It compares passes and escaped defects before and after; if they did not drop, it proposes to go back and shows the extra cost |
 | R21 | The refiner's specs never corrected in 8 tasks | `aidt retro` | It proposes `efficient` for the refiner, with the 8 tasks as evidence |
@@ -207,6 +219,17 @@ not made twice and each agent runs on the model it needs.
   use today. Discarded: reading them in version 1 with a yes per run.
 - **Copilot's cost is «unknown» in version 1** (same answer): no local record exists. Discarded: a
   manual figure per block.
+- **Cost is Claude Code's recorded cost** (R10, 29/11/2026, at the plan): its session records hold the
+  cost it computed per model, so totals are exact and only the split between agents is estimated.
+  Discarded: tokens times a price table as the measure, which goes stale with every model.
+- **The lessons budget is per task** (R19, 29/11/2026): lessons are read on demand, so they have
+  their own load budget and `aidt context check` is unchanged. Discarded: a third layer that every
+  session would read.
+- **The retro's cost is bounded** (R30, 29/11/2026): a long history must not make the agent's reading
+  grow. Discarded: giving the agent the whole digest whatever its size.
+- **This repository is public and the first real project is private** (29/11/2026): the spec, the
+  plan, the fixtures and the documentation name no project's content, and what is published of a
+  private project's run is the maintainer's call (R28).
 
 ## Open questions
 

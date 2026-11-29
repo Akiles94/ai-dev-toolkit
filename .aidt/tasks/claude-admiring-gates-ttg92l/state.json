@@ -4,9 +4,76 @@
   "ticket": "retro",
   "mode": "full",
   "control": "strict",
-  "phase": "plan",
+  "phase": "build",
   "approvals": {
-    "spec": "2026-11-27T11:06:27Z"
+    "spec": "2026-11-27T11:06:27Z",
+    "plan": "2026-11-29T19:10:31Z"
   },
-  "sections": []
+  "sections": [
+    {
+      "id": "S1",
+      "name": "Reading the history",
+      "status": "pending"
+    },
+    {
+      "id": "S2",
+      "name": "The corrections",
+      "status": "pending"
+    },
+    {
+      "id": "S3",
+      "name": "Session records",
+      "status": "pending"
+    },
+    {
+      "id": "S4",
+      "name": "Step marks",
+      "status": "pending"
+    },
+    {
+      "id": "S5",
+      "name": "Cost and time",
+      "status": "pending"
+    },
+    {
+      "id": "S6",
+      "name": "Workflow records",
+      "status": "pending"
+    },
+    {
+      "id": "S7",
+      "name": "The digest and the report",
+      "status": "pending"
+    },
+    {
+      "id": "S8",
+      "name": "Retro memory",
+      "status": "pending"
+    },
+    {
+      "id": "S9",
+      "name": "The lessons layer",
+      "status": "pending"
+    },
+    {
+      "id": "S10",
+      "name": "The agent and its practice",
+      "status": "pending"
+    },
+    {
+      "id": "S11",
+      "name": "Install and wiring",
+      "status": "pending"
+    },
+    {
+      "id": "S12",
+      "name": "Documentation",
+      "status": "pending"
+    },
+    {
+      "id": "S13",
+      "name": "The two real runs",
+      "status": "pending"
+    }
+  ]
 }

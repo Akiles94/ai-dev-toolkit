@@ -1,6 +1,6 @@
 # Plan · retro
 
-> Spec: [spec.md](spec.md) · Branch: `claude/admiring-gates-ttg92l` · Status: draft
+> Spec: [spec.md](spec.md) · Branch: `claude/admiring-gates-ttg92l` · Status: approved (29/11/2026)
 
 ## Approach
 
@@ -8,8 +8,10 @@ Four pieces, built in this order, because each one is useful alone and the next 
 
 1. **Mechanical readers, no model** (`src/retro/`): the git history, the workflow's task records and
    Claude Code's session records. They produce one **digest** (`aidt retro --json`) and the same
-   digest printed as a report. So `aidt retro` already answers R1–R15 on its own, costs no tokens,
-   and gives the same figures for the same history.
+   digest printed as a report. So `aidt retro` already answers R1–R15 and R30 on its own, costs no tokens,
+   and gives the same figures for the same history. The digest has a size budget
+   (`retro.digestBudget`, default 8,000 tokens): candidates come ordered by weight and the rest are
+   only counted, so what the agent reads does not grow with the history (R30).
 2. **Step marks** (`aidt retro mark start|end <agent>`): each agent writes, through a command and not
    by hand, which agent ran a step and when. Session records say which model ran and how many tokens
    but not which agent, so the marks are what lets cost be split by agent (R12).
@@ -36,7 +38,7 @@ the figure is the rate card alone and says «estimated» (R10, R11).
 - A price table as the source of every cost: it goes stale with each model and would need prices this
   repository cannot verify. Claude Code's recorded cost is the measure.
 - Telling the agent apart from the text of the conversation: reads the conversation (R25).
-- One lessons file for everything (Expelier's `gotchas.md`: 69 KB, 162 entries): every agent reads it
+- One lessons file for everything (project A's gotchas file: 69 KB, 162 entries): every agent reads it
   all and it only grows.
 - Pull request comments and CI through `gh`: out of version 1 (spec, Decisions).
 
@@ -81,12 +83,12 @@ New flow `src/retro/` (imports itself and `shared` only, as `architecture.test.t
 - The `qa` and `demo` shape: a command that prints for a person and for `--json`, a product folder
   that `aidt add` copies, a `next:` message, an agent test in `products/<name>/`.
 - `estimateTokens` lives in `src/context/` (a flow): the lessons budget needs it, and a flow cannot
-  import another. It moves to `src/shared/tokens/` in S8 and `context` imports it from there.
+  import another. It moves to `src/shared/tokens/` in S9 and `context` imports it from there.
 - Not reused: `aidt check`'s requirement-test mapping (it works on a spec, not a history).
 
 ## Decisions
 
-Proposed by the planner, each with its recommended option. They need the user's yes with the plan.
+Proposed by the planner and approved by the user with the plan (29/11/2026).
 
 - **Cost source** (changes R10's mechanism): Claude Code's recorded cost per session and model, the
   split between agents estimated and reconciled to it. Discarded: tokens × a price table as the
@@ -99,13 +101,13 @@ Proposed by the planner, each with its recommended option. They need the user's 
   are read on demand. Discarded: a third layer in `context`, which would load them every session.
 - **Lessons layout:** `.aidt/lessons/<area>.md` plus `.aidt/lessons/general.md`; each entry has an
   id, the stages it applies to (`refine`, `plan`, `build`, `review`, `qa`), the files or folders it
-  is about, its evidence, its date and what would show it worked. Existing files like Expelier's
-  `gotchas.md` are read as they are (R7) and not migrated; new lessons go to the layer.
+  is about, its evidence, its date and what would show it worked. Existing files like project A's
+  gotchas file are read as they are (R7) and not migrated; new lessons go to the layer.
   Discarded: one file per agent (one mistake often feeds several stages).
 - **Step marks by command** (`aidt retro mark start|end <agent>`), called by each agent. Discarded:
   reading slash commands from the conversation.
 - **The `retro` agent runs on tier `balanced`**: it reads a digest, not the history. Its cost is
-  measured in S12 and the page says whether `max` is worth it.
+  measured in S13 and the page says whether `max` is worth it.
 - **What counts as a correction candidate** (R2): a commit that rewrites lines written less than
   `retro.recentDays` (default 14) before, or lines already in a release. A subject that says `fix` is
   a hint that sorts candidates, never a condition. A commit with more than `retro.maxHunks` hunks
@@ -118,6 +120,11 @@ Proposed by the planner, each with its recommended option. They need the user's 
 - **Rate card:** versioned in the repository, dated, one row per model with fresh input, cache read,
   cache write and output; overridable in `retro.prices`. The builder takes the rows from Anthropic's
   published prices and records the date and source.
+- **The retro's cost is bounded** (R30): `retro.digestBudget` (default 8,000 tokens) for the digest
+  and `retro.maxDiffs` (default 15) for the candidate diffs the agent opens. Discarded: no limit.
+- **Nothing of a private project is published without the maintainer's yes** (R28): this repository
+  and the examples are public. Fixtures are made up or anonymised, never copied from a project, and
+  S13 shows the second project's run only as far as the maintainer agrees.
 
 ## Sections
 
@@ -126,17 +133,18 @@ Proposed by the planner, each with its recommended option. They need the user's 
 | S1 | Reading the history | Commits with hunks, blame of removed lines, tags, shallow state | `retro-history.ts` | ~170 | R2, R5 |
 | S2 | The corrections | Candidates, age, test touched, chains, released, not traceable | `retro-corrections.ts` | ~250 | R1, R2, R3, R4 |
 | S3 | Session records | Find the folders, read only the allowed fields | `retro-sessions.ts`, fixtures | ~150 | R11, R25 |
-| S4 | Cost and time | Recorded cost per model, split by window, reconciled, unpriced | `retro-cost.ts` | ~230 | R9, R10, R11, R12 |
-| S5 | Step marks | `retro mark`, `steps` in the state and its schema, one line in each agent | `retro-mark.ts`, schema, 5 agents | ~110 | R12 |
+| S4 | Step marks | `retro mark`, `steps` in the state and its schema, one line in each agent | `retro-mark.ts`, schema, 5 agents | ~110 | R12 |
+| S5 | Cost and time | Recorded cost per model, split by window, reconciled, unpriced | `retro-cost.ts` | ~230 | R9, R10, R11, R12 |
 | S6 | Workflow records | Task states, review indexes, QA reports; who caught each, passes, escaped; lessons that existed | `retro-records.ts` | ~260 | R6, R7 |
-| S7 | The digest and the report | Metrics, minimum sample, no authors, since the last retro, `aidt retro` | `retro-digest.ts`, `retro-report.ts`, `retro-store.ts`, `retro.command.ts` | ~290 | R1, R8, R13, R14, R15, R21, R22 |
-| S8 | The lessons layer | Format, selection by stage and files, budget, judging, general-lesson draft | `retro-lessons.ts`, `shared/tokens` | ~240 | R18, R19, R20, R23 |
-| S9 | The agent and its practice | `retro.md`, routing, mechanical first, model advice, offering | `products/retro/` | ~280 | R16, R17, R21, R22, R23, R24, R29 |
-| S10 | Install and wiring | `aidt add retro`, help, config keys, sync for both tools | `add.command.ts`, `cli.ts`, `config.ts` | ~90 | R26 |
-| S11 | Documentation | `docs/retro.md`, README, design, cli, CHANGELOG, block-close offer | docs | ~280 | R24, R27 |
-| S12 | The two real runs | ai-dev-toolkit and Expelier run and kept in full; cost measured | docs, examples | ~120 | R28 |
+| S7 | The digest and the report | Metrics, minimum sample, no authors, a size budget, cost per defect, model advice, `aidt retro` | `retro-digest.ts`, `retro-report.ts`, `retro.command.ts` | ~240 | R1, R13, R14, R15, R21, R30 |
+| S8 | Retro memory | The last retro and the rejected proposals: `close`, `reject`, what is new since | `retro-store.ts` | ~90 | R8, R22 |
+| S9 | The lessons layer | Format, selection by stage and files, budget, judging, general-lesson draft | `retro-lessons.ts`, `shared/tokens` | ~240 | R18, R19, R20, R23 |
+| S10 | The agent and its practice | `retro.md`, routing, mechanical first, model advice, offering | `products/retro/` | ~290 | R16, R17, R21, R22, R23, R24, R29, R30 |
+| S11 | Install and wiring | `aidt add retro`, help, config keys (`retro.*`, with `digestBudget` and `maxDiffs`), sync for both tools | `add.command.ts`, `cli.ts`, `config.ts` | ~90 | R26 |
+| S12 | Documentation | `docs/retro.md`, README, design, cli, CHANGELOG, block-close offer | docs | ~280 | R24, R27 |
+| S13 | The two real runs | ai-dev-toolkit and project A run; cost measured; of project A only what the maintainer agrees to publish | docs, examples | ~120 | R28 |
 
-About 2,470 production lines in 12 sections, 12 PRs in a stack. Tests are not counted.
+About 2,520 production lines in 13 sections, 13 PRs in a stack. Tests are not counted.
 
 ### S1 · Reading the history
 
@@ -166,16 +174,7 @@ About 2,470 production lines in 12 sections, 12 PRs in a stack. Tests are not co
 - **Done when:** a fixture record with sentinel text in every message gives the numbers and none of the
   text; a folder that is not this repository's is never opened.
 
-### S4 · Cost and time
-
-- **Goal:** per block, agent and model: tokens, recorded cost, estimated split between step windows
-  reconciled to the recorded total, the gap shown, time. A model switch inside a step is priced per
-  message. «Unpriced» and «incomplete» are values, not zeros.
-- **Depends on:** S3 (and S5's marks for the windows)
-- **Done when:** a fixture with two models and two windows gives each window's share and the parts add
-  up to `costUSD`; a model with no rate shows tokens and «unpriced».
-
-### S5 · Step marks
+### S4 · Step marks
 
 - **Goal:** `aidt retro mark start <agent>` and `mark end <agent>` write `{agent, startedAt, endedAt,
   sessionId}` into the task's `steps`. The schema gains `steps`. Each of the five agents gets the one
@@ -184,6 +183,15 @@ About 2,470 production lines in 12 sections, 12 PRs in a stack. Tests are not co
 - **Done when:** the command writes and closes a step; `agents.test.ts` fails on an agent without
   the lines; the state keeps every other field it had.
 
+### S5 · Cost and time
+
+- **Goal:** per block, agent and model: tokens, recorded cost, estimated split between step windows
+  reconciled to the recorded total, the gap shown, time. A model switch inside a step is priced per
+  message. «Unpriced» and «incomplete» are values, not zeros.
+- **Depends on:** S3, S4
+- **Done when:** a fixture with two models and two windows gives each window's share and the parts add
+  up to `costUSD`; a model with no rate shows tokens and «unpriced».
+
 ### S6 · Workflow records
 
 - **Goal:** read `state.json`, `review/index.md`, the section guides and `qa/*.md` by their templates:
@@ -191,20 +199,29 @@ About 2,470 production lines in 12 sections, 12 PRs in a stack. Tests are not co
   covered. A file that does not parse is listed, not skipped. The rules and lessons files the project
   has are scanned for the paths they cite, to say which corrections a lesson already covered.
 - **Depends on:** S2
-- **Done when:** Expelier's task folder shape gives its passes and findings; a project with no
+- **Done when:** project A's task folder shape gives its passes and findings; a project with no
   `review/` gives «not available»; a correction on a file a lesson cites is «a lesson existed».
 
 ### S7 · The digest and the report
 
-- **Goal:** one digest from S2, S4 and S6: figures with their `n` and source, «not enough data» under
-  `retro.minCases` (default 5), the since-last-retro window, cost per defect by stage when both
-  exist, model advice only with measured data, no authors. `aidt retro` prints it; `--json` gives it;
-  `close` records the date and commit; `reject` records a proposal with its reason.
-- **Depends on:** S2, S4, S6
-- **Done when:** `aidt retro` on a git-only temp repository prints a report; run twice it says
-  «nothing new»; a rejected proposal does not return without new evidence.
+- **Goal:** one digest from S2, S5 and S6: figures with their `n` and source, «not enough data» under
+  `retro.minCases` (default 5), cost per defect by stage when both exist, model advice only with
+  measured data, no authors, and a size budget (`retro.digestBudget`): the heaviest candidates first,
+  the rest only counted. `aidt retro` prints it and `--json` gives it; `--since <ref|date>` limits it.
+- **Depends on:** S2, S5, S6
+- **Done when:** `aidt retro` on a git-only temp repository prints a report; a history with more
+  candidates than the budget holds the heaviest and says how many more were counted.
 
-### S8 · The lessons layer
+### S8 · Retro memory
+
+- **Goal:** `.aidt/retro/state.json` with the date and commit of the last retro and the rejected
+  proposals. `aidt retro close` writes the first, `aidt retro reject <id> "<reason>"` the second;
+  the next `aidt retro` examines only what is new and says so when nothing is.
+- **Depends on:** S7
+- **Done when:** `aidt retro` run twice says «nothing new» the second time; a rejected proposal is
+  not listed again unless there is new evidence.
+
+### S9 · The lessons layer
 
 - **Goal:** `aidt retro lessons <stage> [files…]` prints the entries for that stage and those files
   and the general ones, within `retro.lessonsBudget`; `--check` refuses an entry without id, stages,
@@ -212,44 +229,45 @@ About 2,470 production lines in 12 sections, 12 PRs in a stack. Tests are not co
   «can be deleted» (quiet for `retro.quietBlocks`, default 3, with a mechanical check); a general
   lesson's issue draft is refused if it holds a path, a name or code of the project.
   `estimateTokens` moves to `src/shared/tokens/`.
-- **Depends on:** S7
+- **Depends on:** S7, S8
 - **Done when:** 162 generated entries and a task on one folder load only that folder's and the
   general ones; a draft with a repository path is refused.
 
-### S9 · The agent and its practice
+### S10 · The agent and its practice
 
 - **Goal:** `retro.md` (reads the digest, the rules and the lessons; asks the user before each
   change), `retro-routing.md` (the stages table, mechanical first, how model advice is justified and
   checked afterwards, rejected proposals, general lessons, when to offer), the report and lesson
-  templates. The agent's `writes` list excludes every agent file of the toolkit.
-- **Depends on:** S7, S8
+  templates. The agent opens at most `retro.maxDiffs` candidate diffs (R30). Its `writes` list
+  excludes every agent file of the toolkit.
+- **Depends on:** S7, S8, S9
 - **Done when:** `products/retro/retro.test.ts` passes: frontmatter parses, `writes` holds no agent
   file, the practice names each stage and the mechanical-first rule.
 
-### S10 · Install and wiring
+### S11 · Install and wiring
 
 - **Goal:** `aidt add retro` copies `agents`, `templates`, `practices` and prints `next:`; `aidt` help
   lists the command; `retro` keys in the config defaults (`recentDays`, `maxHunks`, `minCases`,
   `quietBlocks`, `lessonsBudget`, `releaseTags`, `sessions`, `prices`); sync renders for Claude Code
   and Copilot.
-- **Depends on:** S9
+- **Depends on:** S10
 - **Done when:** `aidt add retro` on a project with its own edited `reviewer.md` leaves it unchanged.
 
-### S11 · Documentation
+### S12 · Documentation
 
 - **Goal:** `docs/retro.md` in the shape of the other products' pages (what it does step by step, the
   digest, the lessons layer, cost and model, limits); the README's quick start, table and cost table;
   `docs/design.md` §5.4e and the config; `docs/cli.md`; the CHANGELOG. The closing step of
   `products/context/practices/session-context.md` offers the retro.
-- **Depends on:** S10
+- **Depends on:** S11
 - **Done when:** a content test finds each page, row and section; links resolve.
 
-### S12 · The two real runs
+### S13 · The two real runs
 
-- **Goal:** run `aidt retro` and the agent on ai-dev-toolkit (git only) and on Expelier (full
+- **Goal:** run `aidt retro` and the agent on ai-dev-toolkit (git only) and on project A (full
   records), keep both in full, and put their measured cost and time in the page with the README's
   «How these numbers were measured». The retro's own cost is read by `aidt retro` from its record.
-- **Depends on:** S11
+- **Depends on:** S12
 - **Done when:** the page shows both runs with figures; `npm run verify` is green.
 
 ## Tests
@@ -267,31 +285,33 @@ Tests name the requirement they cover (`R2: …`), as `aidt check` expects.
 | R5 | `src/retro/retro.command.test.ts › R5: --unshallow fetches; without it nothing is fetched` | integration | S7 |
 | R6 | `src/retro/retro-records.test.ts › R6: passes, findings and who caught each; a missing record is not zero` | unit | S6 |
 | R7 | `src/retro/retro-records.test.ts › R7: a correction on a file a lesson cites is "a lesson existed"` | unit | S6 |
-| R8 | `src/retro/retro-store.test.ts › R8: only what is new since the last retro; nothing new says so` | integration | S7 |
-| R9 | `src/retro/retro-cost.test.ts › R9: tokens, cost and time per block, agent and model` | unit | S4 |
-| R10 | `src/retro/retro-cost.test.ts › R10: totals are the recorded cost; unpriced shows tokens; an old rate card warns` | unit | S4 |
+| R8 | `src/retro/retro-store.test.ts › R8: only what is new since the last retro; nothing new says so` | integration | S8 |
+| R9 | `src/retro/retro-cost.test.ts › R9: tokens, cost and time per block, agent and model` | unit | S5 |
+| R10 | `src/retro/retro-cost.test.ts › R10: totals are the recorded cost; unpriced shows tokens; an old rate card warns` | unit | S5 |
 | R11 | `src/retro/retro-sessions.test.ts › R11: no records says what is missing and shows no estimate as a measure` | unit | S3 |
-| R12 | `src/retro/retro-mark.test.ts › R12: start and end are written to the task's state` | unit | S5 |
-| R12 | `src/retro/retro-cost.test.ts › R12: a model switch inside a step is priced message by message` | unit | S4 |
+| R12 | `src/retro/retro-mark.test.ts › R12: start and end are written to the task's state` | unit | S4 |
+| R12 | `src/retro/retro-cost.test.ts › R12: a model switch inside a step is priced message by message` | unit | S5 |
 | R13 | `src/retro/retro-digest.test.ts › R13: 3 cases under a minimum of 5 say "not enough data" and list the 3` | unit | S7 |
 | R14 | `src/retro/retro-digest.test.ts › R14: digest and report contain no author name or email` | unit | S7 |
 | R15 | `src/retro/retro-digest.test.ts › R15: cost per defect by stage only when both are measured` | unit | S7 |
-| R16 | `products/retro/retro.test.ts › R16: the practice routes each finding to the earliest stage` | content | S9 |
-| R17 | `products/retro/retro.test.ts › R17: the practice asks for a mechanical check first` | content | S9 |
-| R18 | `src/retro/retro-lessons.test.ts › R18: a task gets only the lessons of the code it touches` | unit | S8 |
-| R18 | `products/retro/retro.test.ts › R18: the agent writes no agent file of the toolkit` | content | S9 |
-| R19 | `src/retro/retro-lessons.test.ts › R19: an entry without its fields is refused and a load over budget fails` | unit | S8 |
-| R20 | `src/retro/retro-lessons.test.ts › R20: a repeated mistake is "did not work"; a quiet one with a check can be deleted` | unit | S8 |
+| R16 | `products/retro/retro.test.ts › R16: the practice routes each finding to the earliest stage` | content | S10 |
+| R17 | `products/retro/retro.test.ts › R17: the practice asks for a mechanical check first` | content | S10 |
+| R18 | `src/retro/retro-lessons.test.ts › R18: a task gets only the lessons of the code it touches` | unit | S9 |
+| R18 | `products/retro/retro.test.ts › R18: the agent writes no agent file of the toolkit` | content | S10 |
+| R19 | `src/retro/retro-lessons.test.ts › R19: an entry without its fields is refused and a load over budget fails` | unit | S9 |
+| R20 | `src/retro/retro-lessons.test.ts › R20: a repeated mistake is "did not work"; a quiet one with a check can be deleted` | unit | S9 |
 | R21 | `src/retro/retro-digest.test.ts › R21: tier advice only with measured data, both ways, with before and after` | unit | S7 |
-| R22 | `src/retro/retro-store.test.ts › R22: a rejected proposal is saved with its reason and not proposed again` | unit | S7 |
-| R23 | `src/retro/retro-lessons.test.ts › R23: a general lesson's draft with a path, a name or code is refused` | unit | S8 |
-| R24 | `products/retro/retro.test.ts › R24: the practice offers the retro at block close and never mid-task` | content | S9 |
-| R24 | `products/context/context.test.ts › R24: closing a block offers the retro` | content | S11 |
+| R22 | `src/retro/retro-store.test.ts › R22: a rejected proposal is saved with its reason and not proposed again` | unit | S8 |
+| R23 | `src/retro/retro-lessons.test.ts › R23: a general lesson's draft with a path, a name or code is refused` | unit | S9 |
+| R24 | `products/retro/retro.test.ts › R24: the practice offers the retro at block close and never mid-task` | content | S10 |
+| R24 | `products/context/context.test.ts › R24: closing a block offers the retro` | content | S12 |
 | R25 | `src/retro/retro-sessions.test.ts › R25: conversation text in a record never reaches the output` | unit | S3 |
-| R26 | `src/cli.test.ts › R26: add retro installs and leaves the project's own reviewer.md unchanged` | integration | S10 |
-| R27 | `products/retro/retro.test.ts › R27: the page, the README row, the design section, cli.md and the CHANGELOG exist` | content | S11 |
-| R28 | `products/retro/retro.test.ts › R28: the page shows both runs with cost and how it was measured` | content | S12 |
-| R29 | `products/retro/retro.test.ts › R29: the agent, templates and practice parse like the other products'` | content | S9 |
+| R26 | `src/cli.test.ts › R26: add retro installs and leaves the project's own reviewer.md unchanged` | integration | S11 |
+| R27 | `products/retro/retro.test.ts › R27: the page, the README row, the design section, cli.md and the CHANGELOG exist` | content | S12 |
+| R28 | `products/retro/retro.test.ts › R28: the page shows both runs with cost and how it was measured` | content | S13 |
+| R29 | `products/retro/retro.test.ts › R29: the agent, templates and practice parse like the other products'` | content | S10 |
+| R30 | `src/retro/retro-digest.test.ts › R30: the digest stays within its budget and counts the rest` | unit | S7 |
+| R30 | `products/retro/retro.test.ts › R30: the agent opens at most maxDiffs candidate diffs` | content | S10 |
 
 ## Assumptions
 
@@ -310,7 +330,7 @@ Tests name the requirement they cover (`R2: …`), as `aidt check` expects.
   change of format shows up as a test to update, not a wrong figure.
 - **Blame on a long history is slow.** One pass per hunk over a few hundred commits took seconds in
   the prototype; it grows with the history. Mitigations: since-last-retro windows, `maxHunks`, and a
-  progress line. S1 measures it on Expelier's history and sets the cap from that.
+  progress line. S1 measures it on project A's history and sets the cap from that.
 - **Candidates are not verdicts.** A refactor of yesterday's lines looks like a correction. The report
   says «candidates» and the agent reads them before concluding anything.
 - **Squashed or rebased history** makes every age 0: it says so and still gives tests and chains.
@@ -318,8 +338,12 @@ Tests name the requirement they cover (`R2: …`), as `aidt check` expects.
   numbers, models, times and branch names comes out (R25).
 - **Windows and macOS.** The records folder name and `blame` output on CRLF files differ: CI runs the
   tests on both and S1 and S3 have a case for each.
-- **Examples repository** (S12): `Akiles94/ai-dev-toolkit-examples` is not among this session's
+- **Examples repository** (S13): `Akiles94/ai-dev-toolkit-examples` is not among this session's
   repositories; it needs to be added, or the maintainer copies the outputs there.
-- **A real model run** (S12): measuring the agent's cost needs Claude Code run once on each project.
-- **Size.** S7, S9 and S11 are the largest; the builder re-splits one that goes over 300 lines before
+- **A real model run** (S13): measuring the agent's cost needs Claude Code run once on each project.
+- **Publishing.** This repository and its examples are public and project A is private. Fixtures
+  are made up or anonymised, and the S13 page shows project A's run only as far as the maintainer
+  agrees; the commit that first added the spec and plan (`8eda14f`) named project A and stays in the
+  branch's history until the maintainer decides what to do with it.
+- **Size.** S10 and S12 are the largest; the builder re-splits one that goes over 300 lines before
   asking for its approval.

@@ -13,6 +13,13 @@
     {
       "id": "S1",
       "name": "Reading the history",
+      "status": "approved",
+      "lines": 278,
+      "commit": "bde8fca"
+    },
+    {
+      "id": "S1b",
+      "name": "Shallow clones",
       "status": "pending"
     },
     {

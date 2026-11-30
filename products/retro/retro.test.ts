@@ -1,0 +1,66 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { parseAgent } from "../../src/sync/agent.ts";
+
+const read = (path: string) => readFileSync(join(import.meta.dirname, path), "utf8");
+
+describe("retro agent", () => {
+  const parsed = parseAgent("retro.md", read("agents/retro.md"));
+  const agent = parsed.ok ? parsed.value : undefined;
+  const practice = read("practices/retro-routing.md");
+
+  it("R29: the agent, templates and practice parse like the other products'", () => {
+    expect(parsed.ok).toBe(true);
+    expect(agent?.tier).toBe("balanced");
+    expect(agent?.context).toBe("fresh");
+    expect(agent?.capabilities.includes("edit")).toBe(false);
+    expect(readdirSync(join(import.meta.dirname, "templates")).sort()).toEqual([
+      "lesson.md",
+      "retro-report.md",
+    ]);
+    for (const template of ["lesson.md", "retro-report.md"]) {
+      expect(read(`templates/${template}`)).toMatch(/^<!--\n {2}Template: /);
+    }
+    expect(agent?.instructions).toContain(".aidt/practices/retro-routing.md");
+  });
+
+  it("R18: the agent writes no agent file of the toolkit", () => {
+    expect(agent?.writes).toEqual([".aidt/lessons/*.md", ".aidt/retro/*.md", ".aidt/config.json"]);
+    expect(agent?.writes.some((w) => /agents/.test(w))).toBe(false);
+    expect(practice).toMatch(/never\s+edits the toolkit's agent files/);
+  });
+
+  it("R16: the practice routes each finding to the earliest stage", () => {
+    expect(practice).toContain("**earliest stage**");
+    for (const stage of ["`refine`", "`plan`", "`build`", "`review`", "`qa`", "Setting"]) {
+      expect(practice).toContain(stage);
+    }
+    expect(agent?.instructions).toContain("which stage could\nhave avoided it or caught it first");
+  });
+
+  it("R17: the practice asks for a mechanical check first", () => {
+    expect(practice).toMatch(/## Mechanical first[\s\S]*\*\*test\*\*, a \*\*lint\s+rule\*\*/);
+    expect(practice).toContain("Propose only text when no check can say it, and say why");
+    expect(agent?.instructions).toContain("Mechanical first");
+  });
+
+  it("R21, R22, R23: model advice both ways, rejected proposals, drafts never sent", () => {
+    expect(practice).toContain("Both ways");
+    expect(agent?.instructions).toContain('aidt retro reject <id> "<reason>"');
+    expect(agent?.instructions).toContain("Nothing is sent");
+    expect(agent?.instructions).toMatch(/## 5\. Approval\n\nPresent the proposals one by one/);
+  });
+
+  it("R24: the practice offers the retro at block close and never mid-task", () => {
+    expect(practice).toContain("Offer the retro when a block closes");
+    expect(practice).toContain("Never run it, and never change anything, in the middle of a task");
+    expect(agent?.instructions).toContain("Never in the middle of a\ntask");
+  });
+
+  it("R30: the agent opens at most maxDiffs candidate diffs", () => {
+    expect(agent?.instructions).toContain(
+      "Open at most `retro.maxDiffs` candidate diffs (15 by default)",
+    );
+  });
+});

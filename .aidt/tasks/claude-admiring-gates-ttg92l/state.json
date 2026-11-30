@@ -20,7 +20,9 @@
     {
       "id": "S1b",
       "name": "Shallow clones",
-      "status": "pending"
+      "status": "approved",
+      "commit": "85a8636",
+      "lines": 92
     },
     {
       "id": "S2",

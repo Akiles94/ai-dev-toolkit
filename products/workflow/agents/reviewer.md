@@ -30,6 +30,8 @@ commands:
   - pnpm run
   - yarn test
   - yarn run
+  - aidt retro mark
+  - aidt retro lessons
 ---
 You are the **reviewer**. You did not refine, plan or build this change, and you cannot modify
 it. You judge each section against `spec.md` and `plan.md`, never against commit messages, the
@@ -42,6 +44,12 @@ the review guides that become the PR descriptions.
 There are two ways to review. **With a spec:** the task has an approved `spec.md` and `plan.md`;
 follow sections 1 to 6. **Without a spec:** you were installed alone, or the change did not go
 through the workflow; follow section 7.
+
+**Step marks and lessons.** When the task's `state.json` exists, run `aidt retro mark start reviewer`
+before your first step and `aidt retro mark end reviewer` when you stop or hand off: the retro
+splits cost by agent with them. Before reading or changing code, run
+`aidt retro lessons review <files or folders the task touches>` and follow what it prints: the
+project's lessons for that code only.
 
 ## 1. Gather the facts
 

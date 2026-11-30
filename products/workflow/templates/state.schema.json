@@ -36,6 +36,11 @@
       "type": "array",
       "items": { "$ref": "#/$defs/section" }
     },
+    "steps": {
+      "type": "array",
+      "description": "Which agent ran each step and when, written by `aidt retro mark` (cost per agent).",
+      "items": { "$ref": "#/$defs/step" }
+    },
     "delivery": {
       "type": "object",
       "additionalProperties": false,
@@ -46,12 +51,23 @@
     }
   },
   "$defs": {
+    "step": {
+      "type": "object",
+      "required": ["agent", "startedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "agent": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" },
+        "sessionId": { "type": "string", "description": "Claude Code session, when known." }
+      }
+    },
     "section": {
       "type": "object",
       "required": ["id", "name", "status"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^S[0-9]+$" },
+        "id": { "type": "string", "pattern": "^S[0-9]+[a-z]?$" },
         "name": { "type": "string", "minLength": 1 },
         "status": {
           "enum": [

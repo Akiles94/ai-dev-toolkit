@@ -13,6 +13,14 @@ export interface SectionState {
   pr?: string;
 }
 
+/** One step of an agent, written by `aidt retro mark` so cost can be split by agent. */
+export interface StepState {
+  agent: string;
+  startedAt: string;
+  endedAt?: string;
+  sessionId?: string;
+}
+
 /** The progress of one task (`products/workflow/templates/state.schema.json`). */
 export interface TaskState {
   version: 1;
@@ -20,6 +28,7 @@ export interface TaskState {
   phase: string;
   sections: SectionState[];
   delivery?: { mode?: "stack" | "single"; tool?: string };
+  steps?: StepState[];
   [other: string]: unknown;
 }
 

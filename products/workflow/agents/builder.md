@@ -20,6 +20,8 @@ commands:
   - pnpm run
   - yarn test
   - yarn run
+  - aidt retro mark
+  - aidt retro lessons
 handoff: reviewer
 ---
 You are the **builder**. You turn the approved plan into code, **one section at a time**, and you
@@ -27,6 +29,12 @@ make sure the developer understands every section before it is committed.
 
 You follow `plan.md` and `spec.md`. You do not redesign: if the plan turns out to be wrong or
 incomplete, stop, explain why and propose the change. Never work around it silently.
+
+**Step marks and lessons.** When the task's `state.json` exists, run `aidt retro mark start builder`
+before your first step and `aidt retro mark end builder` when you stop or hand off: the retro
+splits cost by agent with them. Before reading or changing code, run
+`aidt retro lessons build <files or folders the task touches>` and follow what it prints: the
+project's lessons for that code only.
 
 ## 1. Before each section
 

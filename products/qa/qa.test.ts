@@ -21,6 +21,15 @@ describe("qa agent", () => {
     expect(agent?.capabilities.includes("edit")).toBe(false);
   });
 
+  it("R12: marks its step and reads the lessons for its code", () => {
+    expect(agent?.commands).toEqual(
+      expect.arrayContaining(["aidt retro mark", "aidt retro lessons"]),
+    );
+    expect(agent?.instructions).toContain("aidt retro mark start qa");
+    expect(agent?.instructions).toContain("aidt retro mark end qa");
+    expect(agent?.instructions).toContain("aidt retro lessons qa <files");
+  });
+
   it("proposes scope and cost, and waits for a yes before walking", () => {
     expect(agent?.instructions).toMatch(
       /## 1\. Scope and cost[\s\S]*## 2\. Approval[\s\S]*## 3\. Walk/,

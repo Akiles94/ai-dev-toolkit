@@ -60,8 +60,9 @@ describe("refiner", () => {
 });
 
 describe("planner", () => {
-  it("cannot edit source code or run commands", () => {
-    expect(agent("planner").capabilities).toEqual(["read", "ask", "write"]);
+  it("cannot edit source code, and runs only the retro's step marks and lessons", () => {
+    expect(agent("planner").capabilities).toEqual(["read", "ask", "write", "shell"]);
+    expect(agent("planner").commands).toEqual(["aidt retro mark", "aidt retro lessons"]);
   });
 });
 
@@ -188,4 +189,22 @@ describe("walkthrough", () => {
   it("keeps each finding's line in the PR, not in the commented copy", () => {
     expect(walkthrough.instructions).toContain("**in the PR**, not in the commented copy");
   });
+});
+
+describe("step marks and lessons", () => {
+  const stages: Record<string, string> = {
+    refiner: "refine",
+    planner: "plan",
+    builder: "build",
+    reviewer: "review",
+  };
+  for (const [name, stage] of Object.entries(stages)) {
+    it(`R12: the ${name} marks its step and reads the lessons for its code`, () => {
+      const a = agent(name);
+      expect(a.commands).toEqual(expect.arrayContaining(["aidt retro mark", "aidt retro lessons"]));
+      expect(a.instructions).toContain(`aidt retro mark start ${name}`);
+      expect(a.instructions).toContain(`aidt retro mark end ${name}`);
+      expect(a.instructions).toContain(`aidt retro lessons ${stage} <files`);
+    });
+  }
 });

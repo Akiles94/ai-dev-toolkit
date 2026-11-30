@@ -20,6 +20,8 @@ interface Correction {
   /** Whole days the corrected lines had lived (the commit that wrote most of them). */
   ageDays: number;
   testTouched: boolean;
+  /** The production files it changed. */
+  files: string[];
   /** The corrected lines were already in a release when they were rewritten. */
   released: boolean;
   /** 1 for a plain correction; n when it corrects a correction that is itself the (n-1)th. */
@@ -88,6 +90,7 @@ export function findCorrections(history: History, options: CorrectionOptions = {
       hint,
       ageDays: rewrites[0]?.ageDays ?? 0,
       testTouched: commit.testsTouched,
+      files: [...new Set(commit.hunks.map((h) => h.path))],
       released,
       chain,
       rewrites,

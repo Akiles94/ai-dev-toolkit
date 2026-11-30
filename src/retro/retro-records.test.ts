@@ -47,6 +47,7 @@ describe("readRecords", () => {
     const records = await readRecords(f.repo);
     const [orders, wip] = records.tasks;
     expect(records.tasks.map((t) => t.task)).toEqual(["feat-orders", "feat-wip"]);
+    expect(orders?.steps).toEqual([]);
     expect(orders?.sections).toEqual([{ id: "S1", verdict: "PASS", commit: "abc1234", passes: 2 }]);
     expect(orders?.qaPasses).toBe(2);
     expect(orders?.findings.map((x) => [x.by, x.severity])).toEqual([

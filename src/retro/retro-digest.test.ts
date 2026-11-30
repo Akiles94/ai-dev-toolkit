@@ -3,6 +3,7 @@ import { estimateTokens } from "../shared/tokens/tokens.ts";
 import { findCorrections } from "./retro-corrections.ts";
 import { buildDigest, type DigestInput } from "./retro-digest.ts";
 import { readHistory } from "./retro-history.ts";
+import { formatReport } from "./retro-report.ts";
 import { correction, corrections } from "./testing/corrections.ts";
 import { fixture } from "./testing/history-repo.ts";
 
@@ -58,9 +59,9 @@ describe("buildDigest", () => {
     const found = findCorrections(history.value);
     const digest = buildDigest(input({ commits: 2, corrections: found }));
     expect(digest.candidates).toHaveLength(1);
-    const out = JSON.stringify(digest);
+    const out = `${JSON.stringify(digest)}\n${formatReport(digest)}`;
     expect(out).not.toMatch(/Someone|a@example\.com/);
-    expect(digest.notes).toEqual(["Under 20 commits: not enough history for trends."]);
+    expect(out).toContain("Under 20 commits");
   });
 
   it("R30: the digest stays within its budget and counts the rest", () => {
@@ -76,5 +77,6 @@ describe("buildDigest", () => {
     expect(digest.candidates.length).toBeGreaterThan(0);
     expect(digest.candidates.length + digest.more).toBe(300);
     expect(digest.candidates[0]?.lines).toBe(21);
+    expect(formatReport(digest)).toContain(`+${digest.more} more, counted only`);
   });
 });

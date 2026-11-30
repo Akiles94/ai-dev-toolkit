@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { git } from "../shared/git/git.ts";
-import type { TaskState } from "../shared/task/task-state.ts";
+import type { StepState, TaskState } from "../shared/task/task-state.ts";
 import type { Corrections } from "./retro-corrections.ts";
 
 type Severity = "high" | "medium" | "note";
@@ -31,6 +31,7 @@ interface TaskRecord {
   /** Not delivered yet: listed, and left out of its block's figures. */
   inProgress: boolean;
   sections: SectionRecord[];
+  steps: StepState[];
   /** QA passes; `undefined` without a `qa/` folder («not available», never 0). */
   qaPasses?: number;
   findings: Finding[];
@@ -130,6 +131,7 @@ async function readTask(root: string, task: string, unreadable: string[]) {
       ...(s.verdict && { verdict: s.verdict }),
       ...(s.commit && { commit: s.commit }),
     })),
+    steps: state.steps ?? [],
     findings: [],
   };
   await readGuides(root, dir, record, unreadable);

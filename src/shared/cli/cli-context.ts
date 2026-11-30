@@ -14,6 +14,9 @@ export interface Flags {
   from?: string | undefined;
   "dry-run"?: boolean | undefined;
   sample?: boolean | undefined;
+  unshallow?: boolean | undefined;
+  since?: string | undefined;
+  session?: string | undefined;
 }
 
 /** What every command receives: where the repository is, its config and the options given. */

@@ -52,7 +52,15 @@ export interface HistoryOptions {
   config?: AidtConfig;
   /** Commits blamed at the same time. */
   parallel?: number;
+  /** Only commits after this ref or date (`YYYY-MM-DD`); blame still reads the whole history. */
+  since?: string;
 }
+
+/** `git log` arguments that keep only what came after `since`. */
+const sinceArgs = (since?: string): string[] => {
+  if (!since) return [];
+  return /^\d{4}-\d{2}-\d{2}/.test(since) ? [`--since=${since}`] : [`${since}..HEAD`];
+};
 
 interface RawHunk {
   path: string;
@@ -266,6 +274,7 @@ export async function readHistory(
       "-p",
       "-U0",
       "--format=%x01%H%x09%ct%x09%s",
+      ...sinceArgs(options.since),
     ]);
     const commits = await mapLimit(parseLog(log, config), options.parallel ?? 8, (raw) =>
       traceCommit(repo, raw, options.maxHunks ?? 200),

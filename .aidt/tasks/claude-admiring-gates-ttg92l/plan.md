@@ -114,6 +114,12 @@ Proposed by the planner and approved by the user with the plan (29/11/2026).
   a hint that sorts candidates, never a condition. A commit with more than `retro.maxHunks` hunks
   (default 200) is a bulk change and is not analysed. The report calls them candidates: the agent
   reads them, the report does not accuse.
+- **Found by S13's real run, decided by the maintainer (30/11/2026):** a `fix` with no production
+  line to trace (it only adds lines, or only changes Markdown such as prompts) is «not traceable»,
+  counted and never dropped (R4). A chain links one `fix` to another only: rewriting the same day's
+  lines is how a block is built, and on ai-dev-toolkit any-candidate links gave «chain 15» and lost
+  the five `fix(qa)`. Candidates still never depend on the subject (R2). Discarded: «lines of
+  another day», which loses that same-day chain.
 - **Releases are tags.** With a pattern in `retro.releaseTags` (default every tag). No tags: «no
   releases found». A release-prep commit is not a release.
 - **Session records are found** under Claude Code's folder (`CLAUDE_CONFIG_DIR` or `~/.claude`,

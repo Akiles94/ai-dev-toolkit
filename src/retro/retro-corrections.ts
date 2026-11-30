@@ -72,7 +72,9 @@ export function findCorrections(history: History, options: CorrectionOptions = {
     const hint = FIX.test(commit.subject);
     const origins = commit.hunks.filter((h) => h.traced).flatMap((h) => h.origins);
     if (origins.length === 0) {
-      if (hint && commit.hunks.length > 0) {
+      // A `fix` with no production line to trace (only adds, or only documents and prompts) is
+      // counted apart, never dropped (R4).
+      if (hint) {
         notTraceable.push({ sha: commit.sha, subject: commit.subject });
       }
       continue;
@@ -82,7 +84,8 @@ export function findCorrections(history: History, options: CorrectionOptions = {
       wasReleased(history, r.sha, r.writtenAt, commit.committedAt),
     );
     if (!released && !origins.some((o) => commit.committedAt - o.writtenAt < recent)) continue;
-    const chain = 1 + Math.max(0, ...rewrites.map((r) => found.get(r.sha)?.chain ?? 0));
+    const links = hint ? linked(rewrites, found) : [];
+    const chain = 1 + Math.max(0, ...links.map((r) => found.get(r.sha)?.chain ?? 0));
     found.set(commit.sha, {
       sha: commit.sha,
       subject: commit.subject,
@@ -127,11 +130,21 @@ function mergeOrigins(
   return [...bySha.values()].sort((a, b) => b.lines - a.lines);
 }
 
+/**
+ * The rewrites that link a chain: lines another `fix` wrote. Here, and only here, the subject is a
+ * condition: rewriting the same day's lines is how a block is built, and without the subject that
+ * looks the same as one fix correcting another. Candidates never depend on it (R2).
+ */
+const linked = (rewrites: Rewrite[], found: Map<string, Correction>) =>
+  rewrites.filter((r) => found.get(r.sha)?.hint);
+
 /** The longest path of corrections ending at each correction that nothing corrects later. */
 function chainsOf(found: Map<string, Correction>): string[][] {
-  const corrected = new Set([...found.values()].flatMap((c) => c.rewrites.map((r) => r.sha)));
+  const corrected = new Set(
+    [...found.values()].flatMap((c) => (c.hint ? linked(c.rewrites, found) : []).map((r) => r.sha)),
+  );
   const pathTo = (c: Correction): string[] => {
-    const before = c.rewrites
+    const before = (c.hint ? linked(c.rewrites, found) : [])
       .map((r) => found.get(r.sha))
       .filter((p): p is Correction => p !== undefined)
       .map(pathTo)

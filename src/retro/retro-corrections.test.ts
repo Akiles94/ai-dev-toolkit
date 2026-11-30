@@ -61,14 +61,31 @@ describe("findCorrections", () => {
     expect(JSON.stringify(found)).not.toMatch(/Someone|example\.com/);
   });
 
+  it("R3: a chain links one fix to another, not the commits that build a block", async () => {
+    const f = fixture();
+    f.commit(0, "feat: start", { "a.ts": lines("v1") });
+    const more = f.commit(0, "feat: more", { "a.ts": lines("v2") });
+    const fix1 = f.commit(0, "fix: v2 was wrong", { "a.ts": lines("v3") });
+    const fix2 = f.commit(0, "fix: v3 too", { "a.ts": lines("v4") });
+
+    const found = findCorrections(await read(f));
+    const chain = (sha: string) => found.candidates.find((c) => c.sha === sha)?.chain;
+    expect([chain(more), chain(fix1), chain(fix2)]).toEqual([1, 1, 2]);
+    expect(found.chains).toEqual([[fix1, fix2]]);
+  });
+
   it("R4: a commit that only adds lines is counted as not traceable", async () => {
     const f = fixture();
     f.commit(0, "feat: start", { "a.ts": lines("one") });
     const added = f.commit(1, "fix: stop quietly", { "a.ts": lines("one", "two") });
     const rewrite = f.commit(2, "fix: change two", { "a.ts": lines("one", "TWO") });
+    const prompt = f.commit(3, "fix(builder): allow the test scripts", {
+      "builder.md": lines("x"),
+    });
 
     const found = findCorrections(await read(f));
-    expect(found.notTraceable.map((c) => c.sha)).toEqual([added]);
+    // Only Markdown changed: no production line to trace, but counted, never dropped.
+    expect(found.notTraceable.map((c) => c.sha)).toEqual([added, prompt]);
     expect(found.candidates.map((c) => c.sha)).toEqual([rewrite]);
   });
 });

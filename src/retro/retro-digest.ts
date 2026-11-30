@@ -193,8 +193,13 @@ function partial(shallow: Shallow): string | undefined {
   const since = shallow.oldestAt
     ? new Date(shallow.oldestAt * 1000).toISOString().slice(0, 10)
     : "?";
+  const missing = shallow.missingDays;
   const days =
-    shallow.missingDays === undefined ? "some days" : `the first ${shallow.missingDays} days`;
+    missing === undefined
+      ? "some days"
+      : missing === 0
+        ? "older commits of its first day"
+        : `the first ${missing} days`;
   return `Partial history: ${days} are missing; every total is since ${since}. Run aidt retro --unshallow to fetch it.`;
 }
 

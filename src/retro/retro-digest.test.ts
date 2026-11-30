@@ -79,4 +79,11 @@ describe("buildDigest", () => {
     expect(digest.candidates[0]?.lines).toBe(21);
     expect(formatReport(digest)).toContain(`+${digest.more} more, counted only`);
   });
+
+  it("R5: a clone missing only part of its first day says so, not «0 days»", () => {
+    const shallow = { shallow: true, oldestAt: Date.UTC(2026, 9, 29) / 1000, missingDays: 0 };
+    expect(buildDigest(input({ shallow })).scope.partial).toBe(
+      "Partial history: older commits of its first day are missing; every total is since 2026-10-29. Run aidt retro --unshallow to fetch it.",
+    );
+  });
 });

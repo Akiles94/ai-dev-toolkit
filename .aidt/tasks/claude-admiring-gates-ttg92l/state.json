@@ -111,7 +111,9 @@
     {
       "id": "S12",
       "name": "Documentation",
-      "status": "in-progress"
+      "status": "approved",
+      "commit": "cfec222",
+      "lines": 176
     },
     {
       "id": "S13",

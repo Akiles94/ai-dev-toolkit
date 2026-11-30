@@ -41,6 +41,8 @@ any piece of work that ends with a merge or a handoff: a workflow task, a fix, a
    first** and **Not needed** lists, *Open decisions*, *Recent* (the last three blocks, one line
    each). Never append the block's story to it: that is what step 1 is for.
 4. `aidt context check` green, then commit the three with the block.
+5. **Offer the retro** in one line, if the `retro` agent is installed: «Run a retro of this
+   block?». Run it only on a yes; never in the middle of a task.
 
 ## Keeping each layer small
 

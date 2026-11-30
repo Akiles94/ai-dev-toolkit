@@ -61,4 +61,10 @@ describe("context product", () => {
     expect(headings(practice)).toContain("Closing a block");
     expect(practice).toContain("aidt context check");
   });
+
+  it("R24: closing a block offers the retro", () => {
+    const practice = read("practices/session-context.md");
+    expect(practice).toContain("**Offer the retro**");
+    expect(practice).toContain("never in the middle of a task");
+  });
 });

@@ -1,9 +1,11 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseAgent } from "../../src/sync/agent.ts";
 
 const read = (path: string) => readFileSync(join(import.meta.dirname, path), "utf8");
+const ROOT = join(import.meta.dirname, "..", "..");
+const doc = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
 describe("retro agent", () => {
   const parsed = parseAgent("retro.md", read("agents/retro.md"));
@@ -62,5 +64,30 @@ describe("retro agent", () => {
     expect(agent?.instructions).toContain(
       "Open at most `retro.maxDiffs` candidate diffs (15 by default)",
     );
+  });
+});
+
+describe("retro documentation", () => {
+  it("R27: the page, the README row, the design section, cli.md and the CHANGELOG exist", () => {
+    const page = doc("docs/retro.md");
+    for (const heading of [
+      "## What it does, step by step",
+      "## The lessons layer",
+      "## Cost and model",
+      "## Limits",
+    ]) {
+      expect(page).toContain(heading);
+    }
+    for (const link of page.matchAll(/\]\((\.\.?\/[^)#]+)/g)) {
+      expect(existsSync(join(ROOT, "docs", link[1] ?? ""))).toBe(true);
+    }
+    const readme = doc("README.md");
+    expect(readme).toContain("add retro");
+    expect(readme).toContain("| `retro` |");
+    expect(readme).toContain("[retro](docs/retro.md)");
+    expect(doc("docs/design.md")).toContain("### 5.4e Retro");
+    expect(doc("docs/cli.md")).toContain("`aidt retro [--json]");
+    expect(doc("docs/cli.md")).toContain("`retro.minCases`");
+    expect(doc("CHANGELOG.md")).toMatch(/## \[Unreleased\][\s\S]*\*\*`retro` agent\*\*/);
   });
 });

@@ -3,6 +3,35 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **`retro` agent** (`aidt add retro`): a retrospective offered when a block closes and run
+  whenever asked, never mid-task. It reads the digest of `aidt retro`, opens at most
+  `retro.maxDiffs` candidate diffs, and proposes one change per finding, routed to the earliest
+  stage that could have avoided it and mechanical checks first. The user approves each proposal;
+  a rejected one is remembered with its reason. It never edits the toolkit's agent files.
+- **`aidt retro [--json] [--since] [--unshallow]`**: what went wrong and what it cost, offline and
+  with no model. Corrections are found by what they rewrite (recent or released lines), not by
+  their messages, with their age, test, chain and release; a partial clone says how much history is
+  missing. With the workflow's records: passes, findings by severity and who caught each. With
+  Claude Code's session records: tokens, cost and time per block, agent and model, the recorded cost
+  split by agent and reconciled to it; only counts are read, never the conversation. Figures carry
+  their number of cases and say «not enough data» under `retro.minCases`; no author appears.
+- **`aidt retro mark`**, **`lessons`**, **`close`**, **`reject`**, **`draft`**: the agents mark their
+  steps, read the project's lessons for the code they touch (`.aidt/lessons/`), and the retro
+  remembers where it stopped and what was rejected; a general lesson becomes an issue draft that is
+  never sent.
+- **`retro.*` settings** and a dated rate card (`retro.prices` overrides it).
+
+### Changed
+
+- The four workflow agents and the QA mark their step and read the project's lessons for the code
+  they touch; the planner may run those two commands and nothing else.
+- Closing a block (`session-context.md`) offers the retro.
+- `steps` in the task's `state.json`; a section id may end in a letter (`S1b`).
+
 ## [0.6.0] - 2026-11-19
 
 ### Added

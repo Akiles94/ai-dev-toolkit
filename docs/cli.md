@@ -28,7 +28,7 @@ Every command that reads a diff takes the same source options. The default is
 
 | Command | What it does |
 |---|---|
-| `aidt add <product\|agent>` | Copy `workflow`, `structure`, `context`, `demo`, `qa`, or one agent alone (`reviewer`, `refiner`, `walkthrough`) into `.aidt/`, then `sync`. Never overwrites a file you have: it marks the ones that differ from this version's (an older copy, or your changes) |
+| `aidt add <product\|agent>` | Copy `workflow`, `structure`, `context`, `demo`, `qa`, `retro`, or one agent alone (`reviewer`, `refiner`, `walkthrough`) into `.aidt/`, then `sync`. Never overwrites a file you have: it marks the ones that differ from this version's (an older copy, or your changes) |
 | `aidt sync [--check]` | Render `.aidt/agents/*.md` for Copilot (`.github/agents/`) and Claude Code (`.claude/skills/`). `--check` fails when they are stale |
 | `aidt diff [--files] [--json]` | Diff stats with tests, config, noise (lockfiles, generated, snapshots) and formatting-only changes counted apart |
 | `aidt clean [paths…] [--check]` | Remove `@guide` comments from changed files; `--check` lists them and fails |
@@ -37,6 +37,11 @@ Every command that reads a diff takes the same source options. The default is
 | `aidt structure audit [--json]` | Check the structure rules S1–S5; exceptions in `.aidt/structure.md` |
 | `aidt demo render <script> [--sample]` | Record a demo script as a narrated video, its subtitles and a PR text, with no model; `--sample` renders the first scene only ([demo](demo.md)) |
 | `aidt qa walk <file> [--json]` | Play a QA walk in a real browser, one context per person, and print what the app answered at each step, with no model; the app must already be running ([qa](qa.md#the-walk)) |
+| `aidt retro [--json] [--since <ref\|date>] [--unshallow]` | The digest of what went wrong, where it was caught and what it cost, from git, the workflow's records and Claude Code's session records; only what is new since the last retro, «Nothing new» when nothing is. A shallow clone is fetched only with `--unshallow` ([retro](retro.md)) |
+| `aidt retro mark start\|end <agent> [--session <id>]` | Record in the task's state which agent ran a step and when, so cost is split by agent |
+| `aidt retro lessons <stage> [files…]` / `--check` | The project's lessons for that stage and code, within `retro.lessonsBudget` / check every entry and every load (exit 1) |
+| `aidt retro close` / `reject <id> "<reason>" [evidence…]` | Remember this retro, so the next one starts here / a rejected proposal, not made again without new evidence |
+| `aidt retro draft "<lesson>"` | A general lesson as the draft of a toolkit issue, refused if it holds a path, code or a name; never sent |
 | `aidt context check [--json]` | What every session loads (rules files, the status) against its token budget, and the status's «Read first» paths exist ([context](context.md)) |
 | `aidt walkthrough plan [--json]` | Split a change into sections of at most 300 lines, in reading order |
 | `aidt walkthrough start <ref> [name]` / `finish <name>` | Check a change out in an ignored local copy under `.aidt/walkthrough/` and plan it / remove it |
@@ -126,6 +131,12 @@ S2 · One module per resource (1)
 | `demo.output` | `.aidt/demo` | Where videos go; when the render creates it, it adds a `.gitignore` |
 | `demo.voices`, `demo.piper` | `~/.cache/aidt/voices`, `piper` | Where the voice models are; the Piper command |
 | `qa.output` | `.aidt/qa` | Where a walk's screenshots, page texts and log go; when the walk creates it, it adds a `.gitignore` |
+| `retro.recentDays` | `14` | Rewriting lines younger than this makes a commit a correction candidate ([retro](retro.md)) |
+| `retro.minCases` | `5` | Under this many cases a figure says «not enough data» instead of a trend |
+| `retro.digestBudget`, `retro.maxDiffs` | `8000`, `15` | Tokens of the digest (heaviest candidates first, the rest counted) and the candidate diffs the agent opens |
+| `retro.lessonsBudget`, `retro.quietBlocks` | `1500`, `3` | Tokens an agent loads from the lessons for one task; retros a lesson stays quiet, with a check, before it may be deleted |
+| `retro.maxHunks`, `retro.releaseTags` | `200`, `""` | A commit with more hunks is a bulk change; the tag pattern of releases (every tag when empty) |
+| `retro.sessions`, `retro.prices` | `""`, `{}` | Claude Code's folder (`CLAUDE_CONFIG_DIR` or `~/.claude`); a dated rate card over the shipped one: `{ "date": "…", "rates": { "<model>": [fresh, cache read, cache write, output] } }` in $ per million tokens |
 | `qa.origins` | `["local"]` | What a walk may reach: `local` (this machine, any port) and origins such as `https://staging.example.com`; anything else is blocked ([qa](qa.md#the-walk)) |
 
 ### Models

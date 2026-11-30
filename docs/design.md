@@ -151,6 +151,18 @@ A video that walks what a task built, screen by screen, with a voice that explai
 - **Runs the product** with `.aidt/app.md` (§5.4c); its «Demo» part adds the example person and data, the voice and the format the user approved.
 - **Dependencies:** Playwright and ffmpeg from the project or the system (the CLI says what is missing); the voice model is downloaded once, with the user's yes. v1: web apps and clickable designs; terminal and native mobile later.
 
+### 5.4e Retro (what went wrong, what it cost, lessons that stick, on demand)
+A retrospective that learns from the project and feeds the workflow. Offered when a block closes (§6d), run whenever the user asks, never in the middle of a task.
+
+- **A script counts, an agent judges.** `aidt retro` reads git (every commit's hunks and the `blame` of the lines it removed), the workflow's records (states, review guides, QA reports) and Claude Code's session records, and prints a digest, the same for the same history, with no model. The `retro` agent reads the digest, not the history.
+- **Corrections by what they rewrite:** a commit that rewrites lines younger than `retro.recentDays` or already in a release is a candidate, whatever its message says (`fix` only sorts them). Each one says how old the lines were, whether a test changed, whether it corrects a correction (a chain) and whether the lines had reached a release. A commit that only adds lines is «not traceable», counted and never guessed. Git alone is enough: the records add passes, findings by severity and who caught each.
+- **Cost is Claude Code's own record:** each session's recorded cost per model, split between agent steps by their tokens (weighted with a dated rate card) and reconciled to it, with the gap shown. Each agent marks its step (`aidt retro mark start|end <agent>`) in the task's `state.json`; the records say which model ran, not which agent. No record: «unknown», never an estimate shown as a measure. Only counts, models, times and branches are read, never the conversation.
+- **Small samples:** every figure says its `n` and its source; under `retro.minCases` it lists the cases and says «not enough data». It measures the process: no author appears anywhere.
+- **Bounded:** the digest has a budget (`retro.digestBudget`), heaviest candidates first and the rest counted; the agent opens at most `retro.maxDiffs` diffs.
+- **Routing:** each finding goes to the earliest stage that could have avoided it (a refiner question, a plan-check item, a builder lesson for the code area, a reviewer or QA item, a setting), mechanical checks first (`products/retro/practices/retro-routing.md`). The user says yes or no to each proposal; a no is remembered with its reason (`.aidt/retro/state.json`).
+- **The lessons layer** (`.aidt/lessons/<area>.md`, `general.md`): entries with id, stages, the files they apply to, evidence, date and what would show they worked. An agent loads only the entries for its stage and the code its task touches (`aidt retro lessons`), within `retro.lessonsBudget`. The next retro judges each one: «did not work» or «can be deleted». The toolkit's agent files are never edited.
+- **Model advice** only with measured cost and results, both ways, and checked after the change.
+
 ### 5.5 Integrations with `docs` and `context`
 
 Optional. Detected from the project (`package.json`, `.context/`, `docs/flows/`). Without them, the same steps fall back to AI exploration.
@@ -399,7 +411,8 @@ Sections (each enabled/disabled or extended via `templates/review-section.md`):
     "voice": { "language": "es-419", "gender": "female" },
     "subtitles": "file"
   },
-  "qa": { "output": ".aidt/qa", "origins": ["local"] }
+  "qa": { "output": ".aidt/qa", "origins": ["local"] },
+  "retro": { "recentDays": 14, "minCases": 5, "digestBudget": 8000, "maxDiffs": 15, "lessonsBudget": 1500 }
 }
 ```
 

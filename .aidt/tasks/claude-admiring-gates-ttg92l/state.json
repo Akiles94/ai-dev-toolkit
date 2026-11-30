@@ -90,7 +90,9 @@
     {
       "id": "S9",
       "name": "The lessons layer",
-      "status": "pending"
+      "status": "approved",
+      "commit": "e0177ac",
+      "lines": 251
     },
     {
       "id": "S10",

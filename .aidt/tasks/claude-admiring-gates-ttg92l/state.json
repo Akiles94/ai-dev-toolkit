@@ -48,7 +48,9 @@
     {
       "id": "S5",
       "name": "Cost and time",
-      "status": "in-progress"
+      "status": "approved",
+      "commit": "3bb6654",
+      "lines": 232
     },
     {
       "id": "S6",

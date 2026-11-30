@@ -69,7 +69,9 @@
     {
       "id": "S7b",
       "name": "The report and the command",
-      "status": "in-progress"
+      "status": "approved",
+      "commit": "415b442",
+      "lines": 174
     },
     {
       "id": "S7c",

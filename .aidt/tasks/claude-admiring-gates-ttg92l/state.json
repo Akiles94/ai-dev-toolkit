@@ -76,7 +76,9 @@
     {
       "id": "S7c",
       "name": "Cost per defect and model advice",
-      "status": "in-progress"
+      "status": "approved",
+      "commit": "073f446",
+      "lines": 216
     },
     {
       "id": "S8",

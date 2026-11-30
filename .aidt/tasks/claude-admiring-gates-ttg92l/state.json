@@ -97,7 +97,9 @@
     {
       "id": "S10",
       "name": "The agent and its practice",
-      "status": "in-progress"
+      "status": "approved",
+      "commit": "78c540a",
+      "lines": 179
     },
     {
       "id": "S11",

@@ -34,7 +34,9 @@
     {
       "id": "S3",
       "name": "Session records",
-      "status": "in-progress"
+      "status": "approved",
+      "commit": "91e76b6",
+      "lines": 240
     },
     {
       "id": "S4",

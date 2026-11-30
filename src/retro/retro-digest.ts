@@ -1,4 +1,5 @@
 import { estimateTokens } from "../shared/tokens/tokens.ts";
+import type { DefectCost, TierAdvice } from "./retro-advice.ts";
 import type { Corrections } from "./retro-corrections.ts";
 import type { BlockCost } from "./retro-cost.ts";
 import type { Records } from "./retro-records.ts";
@@ -51,6 +52,10 @@ export interface Digest {
   inProgress: string[];
   unreadable: string[];
   notes: string[];
+  /** What a defect cost at the stage that caught it (R15); only with workflow records. */
+  defectCosts?: DefectCost[];
+  /** Tier changes, only with measured cost and results (R21). */
+  advice?: TierAdvice[];
 }
 
 export interface DigestInput {

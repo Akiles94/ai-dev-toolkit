@@ -41,6 +41,20 @@ function taskLines(digest: Digest): string[] {
   ]);
 }
 
+function adviceLines(digest: Digest): string[] {
+  const costs = (digest.defectCosts ?? []).map(
+    (d) =>
+      `  ${d.stage}: ${d.defects} defects · ${d.perDefectUSD === undefined ? d.note : `${usd(d.perDefectUSD)} each`}`,
+  );
+  const advice = (digest.advice ?? []).map(
+    (a) => `  ${a.agent}: ${a.from} → ${a.to}, ${a.why} (${a.evidence.join(", ")})`,
+  );
+  return [
+    ...(costs.length ? ["", "Cost per defect, by the stage that caught it:", ...costs] : []),
+    ...(advice.length ? ["", "Model advice (models.agents in .aidt/config.json):", ...advice] : []),
+  ];
+}
+
 /** The digest for a person. Candidates are not verdicts: the agent reads them before concluding. */
 export function formatReport(digest: Digest): string {
   const { scope } = digest;
@@ -70,6 +84,7 @@ export function formatReport(digest: Digest): string {
       ? [`In progress (left out): ${digest.inProgress.join(", ")}`]
       : []),
     ...(digest.unreadable.length ? [`Could not read: ${digest.unreadable.join(", ")}`] : []),
+    ...adviceLines(digest),
   ];
   return lines.join("\n");
 }

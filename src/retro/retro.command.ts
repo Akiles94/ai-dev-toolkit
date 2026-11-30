@@ -1,5 +1,8 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { type CliContext, print, UsageError } from "../shared/cli/cli-context.ts";
 import { git } from "../shared/git/git.ts";
+import { advise, type TierChange } from "./retro-advice.ts";
 import { findCorrections } from "./retro-corrections.ts";
 import { type BlockCost, blockCost } from "./retro-cost.ts";
 import { buildDigest } from "./retro-digest.ts";
@@ -43,6 +46,20 @@ async function costs(root: string, records: Awaited<ReturnType<typeof readRecord
   return byTask;
 }
 
+const ADVISED = ["refiner", "planner", "builder", "reviewer", "qa"];
+
+/** Each agent's tier: `models.agents` in the config, else the installed agent's own. */
+async function tiersOf(context: CliContext): Promise<Record<string, string>> {
+  const tiers: Record<string, string> = {};
+  for (const agent of ADVISED) {
+    const path = join(context.root, context.config.sync.agents, `${agent}.md`);
+    const file = await readFile(path, "utf8").catch(() => "");
+    const tier = context.config.models.agents?.[agent] ?? /^tier:\s*(\w+)/m.exec(file)?.[1];
+    if (tier) tiers[agent] = tier;
+  }
+  return tiers;
+}
+
 /** `aidt retro`: the digest of the history and the records, printed or as `--json`. */
 async function reportCommand(context: CliContext): Promise<number> {
   const { root, flags } = context;
@@ -72,6 +89,8 @@ async function reportCommand(context: CliContext): Promise<number> {
     minCases: DEFAULTS.minCases,
     digestBudget: DEFAULTS.digestBudget,
   });
+  const changes: TierChange[] = [];
+  advise(digest, records, await tiersOf(context), changes, DEFAULTS.minCases);
   return print(flags.json ? JSON.stringify(digest, null, 2) : formatReport(digest));
 }
 

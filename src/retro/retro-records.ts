@@ -32,6 +32,8 @@ interface TaskRecord {
   inProgress: boolean;
   sections: SectionRecord[];
   steps: StepState[];
+  /** The spec or plan changed after its approval: the refiner's or planner's output was corrected. */
+  revised: { spec: boolean; plan: boolean };
   /** QA passes; `undefined` without a `qa/` folder («not available», never 0). */
   qaPasses?: number;
   findings: Finding[];
@@ -113,6 +115,16 @@ async function readQa(root: string, dir: string, record: TaskRecord, unreadable:
   record.qaPasses = passes;
 }
 
+const approvals = (state: TaskState) => (state.approvals ?? {}) as { spec?: string; plan?: string };
+
+/** Whether the file changed again after the commit that recorded its approval. */
+async function changedAfter(root: string, path: string, approved?: string): Promise<boolean> {
+  if (!approved) return false;
+  const log = await git(root, ["log", "--format=%ct", "--", path]).catch(() => "");
+  const at = Date.parse(approved) / 1000;
+  return log.split("\n").filter((t) => t && Number(t) > at).length > 1;
+}
+
 async function readTask(root: string, task: string, unreadable: string[]) {
   const dir = join(".aidt", "tasks", task);
   let state: TaskState;
@@ -132,6 +144,10 @@ async function readTask(root: string, task: string, unreadable: string[]) {
       ...(s.commit && { commit: s.commit }),
     })),
     steps: state.steps ?? [],
+    revised: {
+      spec: await changedAfter(root, join(dir, "spec.md"), approvals(state).spec),
+      plan: await changedAfter(root, join(dir, "plan.md"), approvals(state).plan),
+    },
     findings: [],
   };
   await readGuides(root, dir, record, unreadable);

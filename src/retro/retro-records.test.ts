@@ -3,8 +3,8 @@ import { escaped, lessonsCovering, readRecords } from "./retro-records.ts";
 import { correction, corrections } from "./testing/corrections.ts";
 import { fixture } from "./testing/history-repo.ts";
 
-const state = (branch: string, phase: string, sections: object[]) =>
-  JSON.stringify({ version: 1, branch, mode: "full", phase, sections });
+const state = (branch: string, phase: string, sections: object[], approvals = {}) =>
+  JSON.stringify({ version: 1, branch, mode: "full", phase, sections, approvals });
 
 const guide = (verdict: string, findings: string) =>
   `# S1 · Orders\n\n> Verdict: ${verdict} · Reviewed commit: \`abc1234\`\n\n## Findings\n\n${findings}\n## Quality\n\n### 🟡 a suggestion, not a finding · \`a.ts:1\`\n`;
@@ -19,19 +19,23 @@ describe("readRecords", () => {
       { id: "S1", name: "Orders", status: "reviewed", verdict: "PASS", commit: "abc1234" },
     ];
     f.commit(0, "docs: plan", {
-      ".aidt/tasks/feat-orders/state.json": state("feat/orders", "done", sections),
+      ".aidt/tasks/feat-orders/state.json": state("feat/orders", "done", sections, {
+        spec: "2026-01-01T12:00:00Z",
+      }),
       ".aidt/tasks/feat-orders/review/s01-orders.md": guide(
         "FAIL",
         "### 🔴 a real bug · `a.ts:3`\n",
       ),
     });
     f.commit(1, "docs: review again", {
+      ".aidt/tasks/feat-orders/spec.md": "approved spec\n",
       ".aidt/tasks/feat-orders/review/s01-orders.md": guide(
         "PASS",
         "### 🔴 a real bug · `a.ts:3`\n### 🟡 worth a look · `a.ts:9`\n",
       ),
     });
     f.commit(2, "docs: qa and another task", {
+      ".aidt/tasks/feat-orders/spec.md": "spec changed after its approval\n",
       ".aidt/tasks/feat-orders/qa/block-orders.md": qa(
         1,
         "| QA-01 | 🔴 | x | y |\n| QA-02 | ℹ️ | x | y |\n",
@@ -48,6 +52,7 @@ describe("readRecords", () => {
     const [orders, wip] = records.tasks;
     expect(records.tasks.map((t) => t.task)).toEqual(["feat-orders", "feat-wip"]);
     expect(orders?.steps).toEqual([]);
+    expect(orders?.revised).toEqual({ spec: true, plan: false });
     expect(orders?.sections).toEqual([{ id: "S1", verdict: "PASS", commit: "abc1234", passes: 2 }]);
     expect(orders?.qaPasses).toBe(2);
     expect(orders?.findings.map((x) => [x.by, x.severity])).toEqual([

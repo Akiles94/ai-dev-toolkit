@@ -41,7 +41,9 @@
     {
       "id": "S4",
       "name": "Step marks",
-      "status": "in-progress"
+      "status": "approved",
+      "commit": "a04482b",
+      "lines": 124
     },
     {
       "id": "S5",

@@ -6,7 +6,7 @@ import { createInterface } from "node:readline";
 import { git } from "../shared/git/git.ts";
 
 /** The four token counts Claude Code records for each model reply. */
-interface Tokens {
+export interface Tokens {
   fresh: number;
   cacheRead: number;
   cacheWrite: number;
@@ -23,7 +23,7 @@ interface SessionMessage {
 }
 
 /** One Claude Code session of this repository, as far as its record says. */
-interface Session {
+export interface Session {
   id: string;
   /** The Claude Code version that wrote the record: the format it is in. */
   format?: string;

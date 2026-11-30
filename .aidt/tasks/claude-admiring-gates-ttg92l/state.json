@@ -83,7 +83,9 @@
     {
       "id": "S8",
       "name": "Retro memory",
-      "status": "in-progress"
+      "status": "approved",
+      "commit": "7b73df5",
+      "lines": 187
     },
     {
       "id": "S9",

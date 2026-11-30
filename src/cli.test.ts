@@ -261,11 +261,39 @@ describe("aidt add", () => {
     expect(existsSync(join(repo, ".aidt/templates/spec.md"))).toBe(true);
   });
 
+  it("R26: add retro installs and leaves the project's own reviewer.md unchanged", () => {
+    run(repo, "add", "workflow");
+    const reviewer = join(repo, ".aidt", "agents", "reviewer.md");
+    const own = readFileSync(reviewer, "utf8").replace(
+      "You are the **reviewer**.",
+      "You are ours.",
+    );
+    writeFileSync(reviewer, own);
+
+    const { code, out } = run(repo, "add", "retro");
+    expect(code).toBe(0);
+    expect(out).toContain("ask for a retro with /retro");
+    for (const path of [
+      ".aidt/agents/retro.md",
+      ".aidt/practices/retro-routing.md",
+      ".aidt/templates/lesson.md",
+      ".aidt/templates/retro-report.md",
+      ".claude/skills/retro/SKILL.md",
+      ".github/agents/retro.agent.md",
+    ]) {
+      expect(existsSync(join(repo, path))).toBe(true);
+    }
+    expect(readFileSync(reviewer, "utf8")).toBe(own);
+    const retro = run(repo, "retro", "--json");
+    expect(retro.code).toBe(0);
+    expect(JSON.parse(retro.out).scope.commits).toBeGreaterThan(0);
+  });
+
   it("explains what exists when the name is wrong", () => {
     const { code, err } = run(repo, "add", "nope");
     expect(code).toBe(2);
     expect(err).toContain(
-      'Unknown product or agent "nope". Available: workflow, structure, context, refiner, reviewer, walkthrough, demo, qa.',
+      'Unknown product or agent "nope". Available: workflow, structure, context, refiner, reviewer, walkthrough, demo, qa, retro.',
     );
   });
 });

@@ -75,6 +75,16 @@ const INSTALLABLES: Record<string, Installable> = {
       "planner goes through .aidt/practices/plan-check.md from now on.",
     ].join("\n"),
   },
+  retro: {
+    product: "retro",
+    paths: ["agents", "templates", "practices"],
+    next: [
+      "Next: when a block closes, ask for a retro with /retro (Claude Code) or the retro agent",
+      "(Copilot). It reads aidt retro (git, the workflow's records and Claude Code's session",
+      "records, offline) and proposes changes one by one; approved lessons go to .aidt/lessons/.",
+      "Run aidt retro yourself any time: it costs no tokens.",
+    ].join("\n"),
+  },
 };
 
 const CONFIG_FILE = ".aidt/config.json";

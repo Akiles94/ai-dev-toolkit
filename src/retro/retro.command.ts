@@ -9,6 +9,7 @@ import { buildDigest } from "./retro-digest.ts";
 import { readHistory } from "./retro-history.ts";
 import { checkLayer, draftIssue, judge, readLayer, STAGES, select } from "./retro-lessons.ts";
 import { markStep } from "./retro-mark.ts";
+import { RATE_CARD, type RateCard } from "./retro-rates.ts";
 import { escaped, lessonsCovering, readRecords } from "./retro-records.ts";
 import { formatReport } from "./retro-report.ts";
 import { readSessions } from "./retro-sessions.ts";
@@ -21,15 +22,6 @@ import {
   tierChanges,
   withoutRejected,
 } from "./retro-store.ts";
-
-const DEFAULTS = {
-  recentDays: 14,
-  maxHunks: 200,
-  minCases: 5,
-  digestBudget: 8000,
-  lessonsBudget: 1500,
-  quietBlocks: 3,
-};
 
 const currentBranch = async (root: string) =>
   (await git(root, ["rev-parse", "--abbrev-ref", "HEAD"])).trim();
@@ -51,12 +43,20 @@ async function markCommand(context: CliContext, args: string[]): Promise<number>
   return print(`Step ${action === "start" ? "started" : "ended"}: ${agent}.`);
 }
 
-async function costs(root: string, records: Awaited<ReturnType<typeof readRecords>>) {
-  const sessions = await readSessions(root);
+/** The shipped rate card with the project's `retro.prices` over it. */
+const cardOf = ({ prices }: CliContext["config"]["retro"]): RateCard => ({
+  date: prices.date ?? RATE_CARD.date,
+  source: prices.date ? `${RATE_CARD.source}, retro.prices of ${prices.date}` : RATE_CARD.source,
+  rates: { ...RATE_CARD.rates, ...prices.rates },
+});
+
+async function costs(context: CliContext, records: Awaited<ReturnType<typeof readRecords>>) {
+  const { retro } = context.config;
+  const sessions = await readSessions(context.root, retro.sessions ? { dir: retro.sessions } : {});
   const now = Math.floor(Date.now() / 1000);
   const byTask = new Map<string, BlockCost>();
   for (const task of records.tasks) {
-    const state = { branch: task.branch, steps: task.steps, now };
+    const state = { branch: task.branch, steps: task.steps, now, card: cardOf(retro) };
     byTask.set(task.task, blockCost(sessions, state));
   }
   return byTask;
@@ -131,12 +131,15 @@ async function report(context: CliContext): Promise<number> {
   if (nothing) return print(nothing);
   const shallow = await shallowState(root, flags.unshallow);
   const history = await readHistory(root, {
-    maxHunks: DEFAULTS.maxHunks,
+    maxHunks: context.config.retro.maxHunks,
+    ...(context.config.retro.releaseTags ? { tagPattern: context.config.retro.releaseTags } : {}),
     config: context.config,
     ...(since ? { since } : {}),
   });
   if (!history.ok) throw new UsageError(history.error);
-  const corrections = findCorrections(history.value, { recentDays: DEFAULTS.recentDays });
+  const corrections = findCorrections(history.value, {
+    recentDays: context.config.retro.recentDays,
+  });
   const records = await readRecords(root);
   const digest = buildDigest({
     commits: history.value.commits.length,
@@ -146,11 +149,17 @@ async function report(context: CliContext): Promise<number> {
     lessons: await lessonsCovering(root, corrections),
     records,
     escaped: escaped(records, corrections),
-    costs: await costs(root, records),
-    minCases: DEFAULTS.minCases,
-    digestBudget: DEFAULTS.digestBudget,
+    costs: await costs(context, records),
+    minCases: context.config.retro.minCases,
+    digestBudget: context.config.retro.digestBudget,
   });
-  advise(digest, records, await tiersOf(context), tierChanges(store), DEFAULTS.minCases);
+  advise(
+    digest,
+    records,
+    await tiersOf(context),
+    tierChanges(store),
+    context.config.retro.minCases,
+  );
   const { shown, hidden } = withoutRejected(digest.advice ?? [], store);
   if (digest.advice) digest.advice = shown;
   if (hidden.length > 0) digest.rejected = hidden;
@@ -158,7 +167,7 @@ async function report(context: CliContext): Promise<number> {
     await readLayer(root),
     corrections.candidates,
     store.retros,
-    DEFAULTS.quietBlocks,
+    context.config.retro.quietBlocks,
   );
   if (judged.length > 0) digest.lessons = judged;
   return print(flags.json ? JSON.stringify(digest, null, 2) : formatReport(digest));
@@ -168,7 +177,7 @@ async function report(context: CliContext): Promise<number> {
 async function lessonsCommand(context: CliContext, args: string[]): Promise<number> {
   const layer = await readLayer(context.root);
   if (context.flags.check) {
-    const problems = checkLayer(layer, DEFAULTS.lessonsBudget);
+    const problems = checkLayer(layer, context.config.retro.lessonsBudget);
     if (problems.length === 0)
       return print(`Lessons: ${layer.lessons.length}, all complete and within budget.`);
     return print(problems.join("\n")) + 1;
@@ -177,7 +186,7 @@ async function lessonsCommand(context: CliContext, args: string[]): Promise<numb
   if (!stage || !STAGES.includes(stage)) {
     throw new UsageError(`Use: aidt retro lessons <${STAGES.join("|")}> [files…] or --check`);
   }
-  const { loaded, over } = select(layer, stage, files, DEFAULTS.lessonsBudget);
+  const { loaded, over } = select(layer, stage, files, context.config.retro.lessonsBudget);
   if (loaded.length === 0) return print("No project lessons for this code.");
   const cut = over > 0 ? [`(${over} more did not fit in the lessons budget: tell the user.)`] : [];
   return print([...loaded.map((l) => l.text), ...cut].join("\n\n"));

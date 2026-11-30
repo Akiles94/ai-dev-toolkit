@@ -84,6 +84,29 @@ export interface AidtConfig {
      */
     origins: string[];
   };
+  /** `aidt retro` and the retro agent. */
+  retro: {
+    /** Rewriting lines younger than this many days makes a commit a correction candidate. */
+    recentDays: number;
+    /** A commit with more hunks is a bulk change: listed, not analysed. */
+    maxHunks: number;
+    /** Under this many cases a figure says «not enough data» instead of a trend. */
+    minCases: number;
+    /** Retros a lesson stays quiet, covered by a check, before it is proposed for deletion. */
+    quietBlocks: number;
+    /** Tokens an agent may load from the lessons layer for one task. */
+    lessonsBudget: number;
+    /** Tokens of the digest: the heaviest candidates first, the rest only counted. */
+    digestBudget: number;
+    /** Candidate diffs the retro agent opens at most. */
+    maxDiffs: number;
+    /** A `git tag --list` pattern for releases; every tag when empty. */
+    releaseTags: string;
+    /** Claude Code's folder; empty: `CLAUDE_CONFIG_DIR` or `~/.claude`. */
+    sessions: string;
+    /** Rates that override or extend the shipped rate card: `$/M tokens` [fresh, cache read, cache write, output]. */
+    prices: { date?: string; rates?: Record<string, [number, number, number, number]> };
+  };
 }
 
 export const DEFAULT_CONFIG: AidtConfig = {
@@ -181,6 +204,18 @@ export const DEFAULT_CONFIG: AidtConfig = {
     subtitles: "file",
   },
   qa: { output: ".aidt/qa", origins: ["local"] },
+  retro: {
+    recentDays: 14,
+    maxHunks: 200,
+    minCases: 5,
+    quietBlocks: 3,
+    lessonsBudget: 1500,
+    digestBudget: 8000,
+    maxDiffs: 15,
+    releaseTags: "",
+    sessions: "",
+    prices: {},
+  },
 };
 
 const CONFIG_PATH = join(".aidt", "config.json");
@@ -226,5 +261,6 @@ export async function loadConfig(repoRoot: string): Promise<AidtConfig> {
       voice: { ...DEFAULT_CONFIG.demo.voice, ...parsed.demo?.voice },
     },
     qa: { ...DEFAULT_CONFIG.qa, ...parsed.qa },
+    retro: { ...DEFAULT_CONFIG.retro, ...parsed.retro },
   };
 }

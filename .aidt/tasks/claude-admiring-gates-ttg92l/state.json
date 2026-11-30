@@ -3,7 +3,7 @@
   "branch": "claude/admiring-gates-ttg92l",
   "ticket": "retro",
   "mode": "full",
-  "control": "strict",
+  "control": "standard",
   "phase": "build",
   "approvals": {
     "spec": "2026-11-27T11:06:27Z",

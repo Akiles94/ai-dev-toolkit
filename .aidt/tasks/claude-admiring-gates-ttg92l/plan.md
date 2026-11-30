@@ -138,7 +138,9 @@ Proposed by the planner and approved by the user with the plan (29/11/2026).
 | S4 | Step marks | `retro mark`, `steps` in the state and its schema, one line in each agent | `retro-mark.ts`, schema, 5 agents | ~110 | R12 |
 | S5 | Cost and time | Recorded cost per model, split by window, reconciled, unpriced | `retro-cost.ts` | ~230 | R9, R10, R11, R12 |
 | S6 | Workflow records | Task states, review indexes, QA reports; who caught each, passes, escaped; lessons that existed | `retro-records.ts` | ~260 | R6, R7 |
-| S7 | The digest and the report | Metrics, minimum sample, no authors, a size budget, cost per defect, model advice, `aidt retro` | `retro-digest.ts`, `retro-report.ts`, `retro.command.ts` | ~240 | R1, R13, R14, R15, R21, R30 |
+| S7 | The digest | Figures with n and source, minimum sample, no authors, a size budget | `retro-digest.ts`, `shared/tokens` | ~230 | R13, R14, R30 |
+| S7b | The report and the command | `aidt retro [--json] [--unshallow] [--since]` and `retro mark` | `retro-report.ts`, `retro.command.ts` | ~190 | R1, R5 |
+| S7c | Cost per defect and model advice | Cost of a defect by the stage that caught it; tier advice with before and after | `retro-advice.ts` | ~200 | R15, R21 |
 | S8 | Retro memory | The last retro and the rejected proposals: `close`, `reject`, what is new since | `retro-store.ts` | ~90 | R8, R22 |
 | S9 | The lessons layer | Format, selection by stage and files, budget, judging, general-lesson draft | `retro-lessons.ts`, `shared/tokens` | ~240 | R18, R19, R20, R23 |
 | S10 | The agent and its practice | `retro.md`, routing, mechanical first, model advice, offering | `products/retro/` | ~290 | R16, R17, R21, R22, R23, R24, R29, R30 |
@@ -224,8 +226,27 @@ About 2,520 production lines in 14 sections, 14 PRs in a stack. Tests are not co
   measured data, no authors, and a size budget (`retro.digestBudget`): the heaviest candidates first,
   the rest only counted. `aidt retro` prints it and `--json` gives it; `--since <ref|date>` limits it.
 - **Depends on:** S2, S5, S6
-- **Done when:** `aidt retro` on a git-only temp repository prints a report; a history with more
-  candidates than the budget holds the heaviest and says how many more were counted.
+- **Done when:** a history with more candidates than the budget holds the heaviest and says how many
+  more were counted. (Split at the build: the command is S7b, cost per defect and model advice S7c.)
+
+### S7b · The report and the command (split from S7 at the build, 30/11/2026)
+
+- **Goal:** `aidt retro` prints the digest for a person and gives it with `--json`; `--unshallow`
+  fetches the missing history only when asked, `--since <ref|date>` limits it; `aidt retro mark
+  start|end <agent>` writes the step (S4).
+- **Depends on:** S7
+- **Done when:** `aidt retro` on a git-only temp repository prints a report; a shallow clone is
+  fetched only with `--unshallow`.
+
+### S7c · Cost per defect and model advice (split from S7 at the build, 30/11/2026)
+
+- **Goal:** what a defect cost at the stage that caught it, only when both cost and defects are
+  measured (R15); tier advice per agent only with measured cost and results, both ways, and after a
+  change the passes and escaped defects before and after, proposing to undo it when they did not drop
+  (R21).
+- **Depends on:** S7, S7b
+- **Done when:** a stage without cost or without defects shows «not measured»; an agent never
+  corrected in 8 tasks gets `efficient`; a raised tier with no drop is proposed back with its extra cost.
 
 ### S8 · Retro memory
 
@@ -291,13 +312,13 @@ Tests name the requirement they cover (`R2: …`), as `aidt check` expects.
 
 | Req | Test (file › name) | Level | Section |
 |---|---|---|---|
-| R1 | `src/retro/retro.command.test.ts › R1: a repository with only git history gets a report` | integration | S7 |
+| R1 | `src/retro/retro.command.test.ts › R1: a repository with only git history gets a report` | integration | S7b |
 | R2 | `src/retro/retro-corrections.test.ts › R2: a commit without "fix" that rewrites yesterday's lines is a candidate` | unit | S2 |
 | R2 | `src/retro/retro-history.test.ts › R2: each removed line is traced to the commit that wrote it` | integration | S1 |
 | R3 | `src/retro/retro-corrections.test.ts › R3: age, test touched, chain and released` | unit | S2 |
 | R4 | `src/retro/retro-corrections.test.ts › R4: a commit that only adds lines is counted as not traceable` | unit | S2 |
 | R5 | `src/retro/retro-shallow.test.ts › R5: a shallow clone says how many days are missing` | integration | S1b |
-| R5 | `src/retro/retro.command.test.ts › R5: --unshallow fetches; without it nothing is fetched` | integration | S7 |
+| R5 | `src/retro/retro.command.test.ts › R5: --unshallow fetches; without it nothing is fetched` | integration | S7b |
 | R6 | `src/retro/retro-records.test.ts › R6: passes, findings and who caught each; a missing record is not zero` | unit | S6 |
 | R7 | `src/retro/retro-records.test.ts › R7: a correction on a file a lesson cites is "a lesson existed"` | unit | S6 |
 | R8 | `src/retro/retro-store.test.ts › R8: only what is new since the last retro; nothing new says so` | integration | S8 |
@@ -308,14 +329,14 @@ Tests name the requirement they cover (`R2: …`), as `aidt check` expects.
 | R12 | `src/retro/retro-cost.test.ts › R12: a model switch inside a step is priced message by message` | unit | S5 |
 | R13 | `src/retro/retro-digest.test.ts › R13: 3 cases under a minimum of 5 say "not enough data" and list the 3` | unit | S7 |
 | R14 | `src/retro/retro-digest.test.ts › R14: digest and report contain no author name or email` | unit | S7 |
-| R15 | `src/retro/retro-digest.test.ts › R15: cost per defect by stage only when both are measured` | unit | S7 |
+| R15 | `src/retro/retro-advice.test.ts › R15: cost per defect by stage only when both are measured` | unit | S7c |
 | R16 | `products/retro/retro.test.ts › R16: the practice routes each finding to the earliest stage` | content | S10 |
 | R17 | `products/retro/retro.test.ts › R17: the practice asks for a mechanical check first` | content | S10 |
 | R18 | `src/retro/retro-lessons.test.ts › R18: a task gets only the lessons of the code it touches` | unit | S9 |
 | R18 | `products/retro/retro.test.ts › R18: the agent writes no agent file of the toolkit` | content | S10 |
 | R19 | `src/retro/retro-lessons.test.ts › R19: an entry without its fields is refused and a load over budget fails` | unit | S9 |
 | R20 | `src/retro/retro-lessons.test.ts › R20: a repeated mistake is "did not work"; a quiet one with a check can be deleted` | unit | S9 |
-| R21 | `src/retro/retro-digest.test.ts › R21: tier advice only with measured data, both ways, with before and after` | unit | S7 |
+| R21 | `src/retro/retro-advice.test.ts › R21: tier advice only with measured data, both ways, with before and after` | unit | S7c |
 | R22 | `src/retro/retro-store.test.ts › R22: a rejected proposal is saved with its reason and not proposed again` | unit | S8 |
 | R23 | `src/retro/retro-lessons.test.ts › R23: a general lesson's draft with a path, a name or code is refused` | unit | S9 |
 | R24 | `products/retro/retro.test.ts › R24: the practice offers the retro at block close and never mid-task` | content | S10 |

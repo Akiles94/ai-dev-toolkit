@@ -1,9 +1,9 @@
 import { readFile, stat } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, posix, relative, sep } from "node:path";
 import { type CliContext, print, UsageError } from "../shared/cli/cli-context.ts";
+import { estimateTokens } from "../shared/tokens/tokens.ts";
 import {
   type ContextFile,
-  estimateTokens,
   importsOf,
   type LayerReport,
   measureLayer,

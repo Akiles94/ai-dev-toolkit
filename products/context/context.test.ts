@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { estimateTokens, readingList } from "../../src/context/context-budget.ts";
+import { readingList } from "../../src/context/context-budget.ts";
 import { DEFAULT_CONFIG } from "../../src/shared/config/config.ts";
+import { estimateTokens } from "../../src/shared/tokens/tokens.ts";
 
 const read = (path: string) => readFileSync(join(import.meta.dirname, path), "utf8");
 

@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  estimateTokens,
-  importsOf,
-  largestSections,
-  measureLayer,
-  readingList,
-} from "./context-budget.ts";
+import { estimateTokens } from "../shared/tokens/tokens.ts";
+import { importsOf, largestSections, measureLayer, readingList } from "./context-budget.ts";
 
 describe("estimateTokens", () => {
   it("counts a token per four characters, rounding up", () => {

@@ -1,4 +1,5 @@
 import { posix } from "node:path";
+import { estimateTokens } from "../shared/tokens/tokens.ts";
 
 /** A file a session reads, as the check sees it: where it is and what it says. */
 export interface ContextFile {
@@ -34,14 +35,6 @@ export interface ReadingItem {
   readonly path: string;
   readonly exists: boolean;
   readonly tokens: number;
-}
-
-/**
- * Tokens estimated as characters / 4. Not any model's tokenizer: an approximation that is the
- * same on every machine and needs no dependency, enough to see a file grow and stop it.
- */
-export function estimateTokens(text: string): number {
-  return Math.ceil(text.length / 4);
 }
 
 const HEADING = /^(#{1,6})\s+(.*\S)\s*$/;

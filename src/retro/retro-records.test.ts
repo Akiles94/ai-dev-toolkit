@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Corrections } from "./retro-corrections.ts";
 import { escaped, lessonsCovering, readRecords } from "./retro-records.ts";
+import { correction, corrections } from "./testing/corrections.ts";
 import { fixture } from "./testing/history-repo.ts";
 
 const state = (branch: string, phase: string, sections: object[]) =>
@@ -11,29 +11,6 @@ const guide = (verdict: string, findings: string) =>
 
 const qa = (pass: number, rows: string) =>
   `# QA · orders · block · pass ${pass}\n\n## Findings\n\n| Id | Sev. | Where | In one line |\n|---|---|---|---|\n${rows}`;
-
-function correction(sha: string, files: string[], rewrites: string[] = []) {
-  return {
-    sha,
-    subject: "x",
-    committedAt: 0,
-    hint: false,
-    ageDays: 1,
-    testTouched: false,
-    files,
-    released: false,
-    chain: 1,
-    rewrites: rewrites.map((r) => ({ sha: r, lines: 3, writtenAt: 0, ageDays: 1 })),
-  };
-}
-
-const corrections = (...candidates: ReturnType<typeof correction>[]): Corrections => ({
-  candidates,
-  chains: [],
-  notTraceable: [],
-  bulk: [],
-  releases: false,
-});
 
 describe("readRecords", () => {
   it("R6: passes, findings and who caught each; a missing record is not zero", async () => {
@@ -90,7 +67,10 @@ describe("readRecords", () => {
     ]);
 
     // A later correction of the code that section passed escaped the review.
-    const found = escaped(records, corrections(correction("fff0001", ["a.ts"], ["abc1234ffff"])));
+    const found = escaped(
+      records,
+      corrections(correction("fff0001", { files: ["a.ts"] }, ["abc1234ffff"])),
+    );
     expect(found).toEqual([{ by: "after-merge", section: "S1", source: "fff0001" }]);
   });
 
@@ -104,9 +84,9 @@ describe("readRecords", () => {
     const found = await lessonsCovering(
       f.repo,
       corrections(
-        correction("c1", ["src/orders/guard.ts"]),
-        correction("c2", ["src/payments/total.ts"]),
-        correction("c3", ["src/users/name.ts"]),
+        correction("c1", { files: ["src/orders/guard.ts"] }),
+        correction("c2", { files: ["src/payments/total.ts"] }),
+        correction("c3", { files: ["src/users/name.ts"] }),
       ),
     );
     expect(found).toEqual([

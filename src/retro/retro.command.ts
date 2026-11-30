@@ -7,6 +7,7 @@ import { findCorrections } from "./retro-corrections.ts";
 import { type BlockCost, blockCost } from "./retro-cost.ts";
 import { buildDigest } from "./retro-digest.ts";
 import { readHistory } from "./retro-history.ts";
+import { checkLayer, draftIssue, judge, readLayer, STAGES, select } from "./retro-lessons.ts";
 import { markStep } from "./retro-mark.ts";
 import { escaped, lessonsCovering, readRecords } from "./retro-records.ts";
 import { formatReport } from "./retro-report.ts";
@@ -21,7 +22,14 @@ import {
   withoutRejected,
 } from "./retro-store.ts";
 
-const DEFAULTS = { recentDays: 14, maxHunks: 200, minCases: 5, digestBudget: 8000 };
+const DEFAULTS = {
+  recentDays: 14,
+  maxHunks: 200,
+  minCases: 5,
+  digestBudget: 8000,
+  lessonsBudget: 1500,
+  quietBlocks: 3,
+};
 
 const currentBranch = async (root: string) =>
   (await git(root, ["rev-parse", "--abbrev-ref", "HEAD"])).trim();
@@ -146,7 +154,52 @@ async function report(context: CliContext): Promise<number> {
   const { shown, hidden } = withoutRejected(digest.advice ?? [], store);
   if (digest.advice) digest.advice = shown;
   if (hidden.length > 0) digest.rejected = hidden;
+  const judged = judge(
+    await readLayer(root),
+    corrections.candidates,
+    store.retros,
+    DEFAULTS.quietBlocks,
+  );
+  if (judged.length > 0) digest.lessons = judged;
   return print(flags.json ? JSON.stringify(digest, null, 2) : formatReport(digest));
+}
+
+/** `aidt retro lessons <stage> [files…]`: the lessons for that code; `--check` checks the layer. */
+async function lessonsCommand(context: CliContext, args: string[]): Promise<number> {
+  const layer = await readLayer(context.root);
+  if (context.flags.check) {
+    const problems = checkLayer(layer, DEFAULTS.lessonsBudget);
+    if (problems.length === 0)
+      return print(`Lessons: ${layer.lessons.length}, all complete and within budget.`);
+    return print(problems.join("\n")) + 1;
+  }
+  const [stage, ...files] = args;
+  if (!stage || !STAGES.includes(stage)) {
+    throw new UsageError(`Use: aidt retro lessons <${STAGES.join("|")}> [files…] or --check`);
+  }
+  const { loaded, over } = select(layer, stage, files, DEFAULTS.lessonsBudget);
+  if (loaded.length === 0) return print("No project lessons for this code.");
+  const cut = over > 0 ? [`(${over} more did not fit in the lessons budget: tell the user.)`] : [];
+  return print([...loaded.map((l) => l.text), ...cut].join("\n\n"));
+}
+
+/** Names a general lesson must not hold: the repository's and the people's in its history. */
+async function projectNames(root: string): Promise<string[]> {
+  const people = await git(root, ["log", "--format=%an%n%cn"]).catch(() => "");
+  const remote = await git(root, ["config", "--get", "remote.origin.url"]).catch(() => "");
+  const pkg = await readFile(join(root, "package.json"), "utf8").catch(() => "{}");
+  const name = String((JSON.parse(pkg) as { name?: string }).name ?? "").replace(/^@[^/]+\//, "");
+  const repo = /([^/:]+?)(?:\.git)?\s*$/.exec(remote)?.[1] ?? "";
+  return [...new Set([...people.split("\n"), name, repo, root.split(/[\\/]/).at(-1) ?? ""])];
+}
+
+/** `aidt retro draft "<lesson>"`: the draft of a toolkit issue, never sent (R23). */
+async function draftCommand(context: CliContext, args: string[]): Promise<number> {
+  const [lesson] = args;
+  if (!lesson) throw new UsageError('Use: aidt retro draft "<lesson>"');
+  const draft = draftIssue(lesson, await projectNames(context.root));
+  if (draft.ok) return print(draft.value);
+  return print(`Not a general lesson yet: ${draft.error.join(", ")}. Rewrite it without them.`) + 1;
 }
 
 export async function retroCommand(context: CliContext, rest: string[]): Promise<number> {
@@ -154,6 +207,10 @@ export async function retroCommand(context: CliContext, rest: string[]): Promise
   if (action === "mark") return markCommand(context, args);
   if (action === "close") return closeCommand(context);
   if (action === "reject") return rejectCommand(context, args);
+  if (action === "lessons") return lessonsCommand(context, args);
+  if (action === "draft") return draftCommand(context, args);
   if (action === undefined) return reportCommand(context);
-  throw new UsageError(`Unknown retro action "${action}". Use: aidt retro [mark|close|reject]`);
+  throw new UsageError(
+    `Unknown retro action "${action}". Use: aidt retro [mark|close|reject|lessons|draft]`,
+  );
 }

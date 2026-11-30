@@ -195,7 +195,11 @@ async function lessonFiles(root: string): Promise<{ file: string; cites: string[
   const out: { file: string; cites: string[] }[] = [];
   for (const file of [...RULES, ...top, ...docs, ...layer]) {
     const text = await read(join(root, file));
-    if (text) out.push({ file, cites: [...text.matchAll(CITED)].map((m) => m[1] ?? "") });
+    if (!text) continue;
+    const applies = [...text.matchAll(/^-\s*Applies to:\s*(.+)$/gim)].flatMap((m) =>
+      (m[1] ?? "").split(",").map((p) => p.trim().replace(/^`|`$/g, "")),
+    );
+    out.push({ file, cites: [...[...text.matchAll(CITED)].map((m) => m[1] ?? ""), ...applies] });
   }
   return out;
 }

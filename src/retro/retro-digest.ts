@@ -58,6 +58,8 @@ export interface Digest {
   advice?: TierAdvice[];
   /** Proposals the user rejected before, with their reason: not proposed again (R22). */
   rejected?: { id: string; reason: string; at: string }[];
+  /** The lessons the history judged: «did not work» or «can be deleted» (R20). */
+  lessons?: { id: string; verdict: string; why: string }[];
 }
 
 export interface DigestInput {

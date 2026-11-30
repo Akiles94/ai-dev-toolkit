@@ -85,7 +85,7 @@ describe("readRecords", () => {
     f.commit(0, "docs: lessons", {
       "GOTCHAS.md": "- Check `exists` before reading in `src/orders/guard.ts`.\n",
       "AGENTS.md": "Run `npm test`. Code lives in `src`.\n",
-      ".aidt/lessons/payments.md": "- Round at the end: `src/payments/`\n",
+      ".aidt/lessons/payments.md": "## L-p-1 · Round at the end\n- Applies to: src/payments/\n",
     });
     const found = await lessonsCovering(
       f.repo,

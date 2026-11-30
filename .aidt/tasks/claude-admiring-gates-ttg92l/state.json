@@ -27,7 +27,9 @@
     {
       "id": "S2",
       "name": "The corrections",
-      "status": "pending"
+      "status": "approved",
+      "commit": "76423d6",
+      "lines": 142
     },
     {
       "id": "S3",

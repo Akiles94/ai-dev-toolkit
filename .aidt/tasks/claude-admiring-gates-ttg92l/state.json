@@ -104,7 +104,9 @@
     {
       "id": "S11",
       "name": "Install and wiring",
-      "status": "in-progress"
+      "status": "approved",
+      "commit": "da08d78",
+      "lines": 110
     },
     {
       "id": "S12",

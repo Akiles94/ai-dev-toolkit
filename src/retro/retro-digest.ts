@@ -56,6 +56,8 @@ export interface Digest {
   defectCosts?: DefectCost[];
   /** Tier changes, only with measured cost and results (R21). */
   advice?: TierAdvice[];
+  /** Proposals the user rejected before, with their reason: not proposed again (R22). */
+  rejected?: { id: string; reason: string; at: string }[];
 }
 
 export interface DigestInput {

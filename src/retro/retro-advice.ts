@@ -16,6 +16,8 @@ export interface DefectCost {
 
 /** A tier change proposed for one agent, with the tasks that justify it (R21). */
 export interface TierAdvice {
+  /** `tier:<agent>:<to>`: what `aidt retro reject` names. */
+  id: string;
   agent: string;
   from: string;
   to: string;
@@ -116,7 +118,8 @@ export function tierAdvice(
       hits === 0
         ? `its output was never corrected in ${results.length} tasks`
         : `its output was corrected in ${hits} of ${results.length} tasks`;
-    advice.push({ agent, from: tier, to, why, evidence: results.map((r) => r.task) });
+    const evidence = results.map((r) => r.task);
+    advice.push({ id: `tier:${agent}:${to}`, agent, from: tier, to, why, evidence });
   }
   return advice;
 }
@@ -150,6 +153,7 @@ export function checkChanges(
     if ((passes[1] ?? 0) < (passes[0] ?? 0) || (escaped[1] ?? 0) < (escaped[0] ?? 0)) continue;
     const cost = [before, after].map((l) => mean(l.map((t) => agentCost(t, change.agent) ?? 0)));
     back.push({
+      id: `tier:${change.agent}:${change.from}`,
       agent: change.agent,
       from: change.to,
       to: change.from,

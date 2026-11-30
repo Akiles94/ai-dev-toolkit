@@ -72,6 +72,7 @@ describe("advice", () => {
     // raise it. The reviewer has no measured cost: nothing is said about it.
     expect(advice).toEqual([
       {
+        id: "tier:refiner:efficient",
         agent: "refiner",
         from: "balanced",
         to: "efficient",
@@ -79,6 +80,7 @@ describe("advice", () => {
         evidence: eight,
       },
       {
+        id: "tier:builder:balanced",
         agent: "builder",
         from: "efficient",
         to: "balanced",
@@ -100,6 +102,7 @@ describe("advice", () => {
     const change = { agent: "reviewer", from: "balanced", to: "max", at: "2026-11-20T00:00:00Z" };
     expect(checkChanges([before, after], both, [change], 3)).toEqual([
       {
+        id: "tier:reviewer:balanced",
         agent: "reviewer",
         from: "max",
         to: "balanced",

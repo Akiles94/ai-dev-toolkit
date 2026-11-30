@@ -52,6 +52,13 @@ function adviceLines(digest: Digest): string[] {
   return [
     ...(costs.length ? ["", "Cost per defect, by the stage that caught it:", ...costs] : []),
     ...(advice.length ? ["", "Model advice (models.agents in .aidt/config.json):", ...advice] : []),
+    ...(digest.rejected?.length
+      ? [
+          "",
+          "Rejected before, not proposed again:",
+          ...digest.rejected.map((r) => `  ${r.id}: ${r.reason} (${r.at.slice(0, 10)})`),
+        ]
+      : []),
   ];
 }
 

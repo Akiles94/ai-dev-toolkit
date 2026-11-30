@@ -55,7 +55,9 @@
     {
       "id": "S6",
       "name": "Workflow records",
-      "status": "in-progress"
+      "status": "approved",
+      "commit": "90a2826",
+      "lines": 202
     },
     {
       "id": "S7",

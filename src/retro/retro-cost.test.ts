@@ -128,6 +128,19 @@ describe("blockCost", () => {
       blockCost(records(session), { branch: "feat/x", steps: [], now: NOW, card: CARD }),
     );
     expect(cost.rows.map((r) => r.agent)).toEqual(["(unmarked)"]);
+    const elsewhere = blockCost(
+      records({ id: "s2", messages: [msg(t(9, 0), "model-a", "main")] }),
+      {
+        branch: "feat/x",
+        steps: [],
+        now: NOW,
+        card: CARD,
+      },
+    );
+    expect(elsewhere).toEqual({
+      known: false,
+      missing: "No session records for this block: cost and model unknown.",
+    });
     const none = blockCost(
       { found: false, missing: "No records" },
       { branch: "x", steps: [], now: NOW },

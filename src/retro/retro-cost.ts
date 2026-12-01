@@ -6,6 +6,7 @@ const DAY = 86_400;
 const STALE_DAYS = 90;
 /** Messages of the block's branch that no step window covers. */
 const UNMARKED = "(unmarked)";
+const NONE = "No session records for this block: cost and model unknown.";
 
 /** Tokens and cost of one agent on one model, within one block. */
 interface CostRow {
@@ -133,6 +134,8 @@ export function blockCost(records: SessionRecords, options: CostOptions): BlockC
       tally.recordedUSD += session.cost.totalUSD;
     }
   }
+  // Records exist but none is this block's: unknown, never $0 (R11).
+  if (tally.sessions === 0) return { known: false, missing: NONE };
   return summarise([...rows.values()], tally, windows, card, options.now);
 }
 

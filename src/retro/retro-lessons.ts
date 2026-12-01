@@ -118,6 +118,26 @@ export function checkLayer(layer: Layer, budget: number): string[] {
   return problems;
 }
 
+const AGENT_STAGES: Record<string, string> = {
+  refiner: "refine",
+  planner: "plan",
+  builder: "build",
+  reviewer: "review",
+  qa: "qa",
+};
+
+/** An installed agent that no longer calls `aidt retro lessons <its stage>` never reads its lessons. */
+export async function checkAgents(root: string): Promise<string[]> {
+  const problems: string[] = [];
+  for (const [agent, stage] of Object.entries(AGENT_STAGES)) {
+    const text = await readFile(join(root, ".aidt/agents", `${agent}.md`), "utf8").catch(() => "");
+    if (text && !text.includes(`aidt retro lessons ${stage}`)) {
+      problems.push(`.aidt/agents/${agent}.md: no longer runs "aidt retro lessons ${stage}"`);
+    }
+  }
+  return problems;
+}
+
 interface Judgment {
   id: string;
   verdict: "did not work" | "can be deleted";

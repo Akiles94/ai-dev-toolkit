@@ -26,11 +26,13 @@
 
 ## Proposals
 
-### {{id}} · {{stage}} · {{mechanical check / lesson / setting}}
+### {{id}} · {{stage}} · {{mechanical check / lesson / agent-file diff / setting}}
 **Change:** …
 **Evidence:** …
 **Worked if:** …
 **Why not mechanical:** (only for text)
+**Single evidence:** (only under retro.minCases: the recorded finding, and what would show it was wrong)
+**Diff:** (only for an agent file: the unified diff of `.aidt/agents/<agent>.md`, and the cost: `aidt add` keeps the file)
 
 ## Rejected before
 

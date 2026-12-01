@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Flags } from "../shared/cli/cli-context.ts";
 import { DEFAULT_CONFIG } from "../shared/config/config.ts";
 import { retroCommand } from "./retro.command.ts";
-import { checkLayer, draftIssue, judge, readLayer, select } from "./retro-lessons.ts";
+import { checkAgents, checkLayer, draftIssue, judge, readLayer, select } from "./retro-lessons.ts";
 import { fixture } from "./testing/history-repo.ts";
 
 const entry = (id: string, paths: string, set: Record<string, string> = {}) => {
@@ -80,6 +80,18 @@ describe("the lessons layer", () => {
     ]);
     expect(await retro(repo, ["lessons"], { check: true })).toBe(1);
     expect(select(read, "build", ["src/big/x.ts"], 1500)).toMatchObject({ loaded: [], over: 1 });
+  });
+
+  it("R32: --check fails an installed agent that no longer reads its lessons", async () => {
+    const repo = layer({});
+    mkdirSync(join(repo, ".aidt/agents"), { recursive: true });
+    writeFileSync(join(repo, ".aidt/agents/planner.md"), "run aidt retro lessons plan <files>");
+    writeFileSync(join(repo, ".aidt/agents/builder.md"), "an edited builder, no lessons line");
+    expect(await checkAgents(repo)).toEqual([
+      '.aidt/agents/builder.md: no longer runs "aidt retro lessons build"',
+    ]);
+    expect(await retro(repo, ["lessons"], { check: true })).toBe(1);
+    expect(out).toContain("builder.md");
   });
 
   it('R20: a repeated mistake is "did not work"; a quiet one with a check can be deleted', async () => {

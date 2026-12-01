@@ -35,7 +35,7 @@ commits are fixes.
    does not exist says «not available», never 0.
 3. **It adds cost and model** from Claude Code's session records on your machine (next section).
 4. **It writes the digest** (`--json` for the agent): every figure with its number of cases and its
-   source, «not enough data» under `retro.minCases` (5), the candidates heaviest first within
+   source, «not enough data» under `retro.minCases` (3), the candidates heaviest first within
    `retro.digestBudget` (8,000 tokens) and the rest only counted. No author name or email appears.
 5. **The `retro` agent judges.** It opens at most `retro.maxDiffs` (15) candidate diffs, decides
    which are real mistakes, groups the ones that repeat, and sends each to the **earliest stage**
@@ -54,14 +54,28 @@ without your yes nothing is fetched and every total says «since» its first day
 ## The lessons layer
 
 Lessons live in `.aidt/lessons/`, one file per code area plus `general.md`, never inside the
-agents' files (`aidt add` never overwrites those, so editing them would split your project from the
-toolkit's updates). Each entry has an id, the stages that read it, the files it applies to, its
+agents' files. Each entry has an id, the stages that read it, the files it applies to, its
 evidence, its date and what would show it worked ([format](../products/retro/templates/lesson.md)).
 
 Each agent runs `aidt retro lessons <stage> <files…>` before touching code and loads only the
 entries for its stage and that code, plus the general ones, within `retro.lessonsBudget` (1,500
 tokens): reading does not grow with the number of lessons. `aidt retro lessons --check` refuses an
-incomplete entry and a load over the budget.
+incomplete entry, a load over the budget, and an installed agent that no longer calls
+`aidt retro lessons <its stage>` (its lessons would never be read).
+
+## Changing an agent file
+
+A question or checklist item that should hold for every task, not one code area, is proposed as a
+unified diff of `.aidt/agents/<agent>.md` and applied only on your yes (then run `aidt sync`). The
+price: `aidt add` never overwrites an edited agent, so that file stops receiving the toolkit's
+changes and `aidt add` lists it as different. The retro never edits its own file and never removes
+the lessons line. Prefer a lesson when the mistake belongs to one code area.
+
+## Few cases
+
+Under `retro.minCases` (3) a figure says «not enough data» and lists the cases. A proposal is still
+possible when a reviewer, the QA or you recorded the finding: it is marked «single evidence», prefers
+a mechanical check and says what would show it was wrong. Commits alone never justify one.
 
 The next retro judges each lesson: «did not work» when its mistake came back on its code (then make
 it mechanical or move it earlier), «can be deleted» when it stayed quiet for `retro.quietBlocks` (3)

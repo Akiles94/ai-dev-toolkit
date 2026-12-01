@@ -27,10 +27,23 @@ describe("retro agent", () => {
     expect(agent?.instructions).toContain(".aidt/practices/retro-routing.md");
   });
 
-  it("R18: the agent writes no agent file of the toolkit", () => {
-    expect(agent?.writes).toEqual([".aidt/lessons/*.md", ".aidt/retro/*.md", ".aidt/config.json"]);
-    expect(agent?.writes.some((w) => /agents/.test(w))).toBe(false);
-    expect(practice).toMatch(/never\s+edits the toolkit's agent files/);
+  it("R18: an agent file changes only by an approved diff, never the retro's own", () => {
+    expect(agent?.writes).toEqual([
+      ".aidt/lessons/*.md",
+      ".aidt/agents/*.md",
+      ".aidt/retro/*.md",
+      ".aidt/config.json",
+    ]);
+    expect(practice).toContain("## Agent files: by diff, on approval");
+    expect(practice).toContain("never `retro.md` itself; never remove the lessons line");
+    expect(agent?.instructions).toContain("**Yes to an agent-file change:**");
+    expect(agent?.instructions).toContain("Never the diff of `retro.md` itself");
+  });
+
+  it("R31: under minCases a proposal needs a recorded finding and is marked single evidence", () => {
+    expect(agent?.instructions).toContain("«single evidence»");
+    expect(practice).toContain("Commits alone under `retro.minCases` never justify a proposal.");
+    expect(read("templates/retro-report.md")).toContain("**Single evidence:**");
   });
 
   it("R16: the practice routes each finding to the earliest stage", () => {

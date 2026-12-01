@@ -207,7 +207,7 @@ export const DEFAULT_CONFIG: AidtConfig = {
   retro: {
     recentDays: 14,
     maxHunks: 200,
-    minCases: 5,
+    minCases: 3,
     quietBlocks: 3,
     lessonsBudget: 1500,
     digestBudget: 8000,

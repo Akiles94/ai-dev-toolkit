@@ -7,7 +7,15 @@ import { findCorrections } from "./retro-corrections.ts";
 import { type BlockCost, blockCost } from "./retro-cost.ts";
 import { buildDigest } from "./retro-digest.ts";
 import { readHistory } from "./retro-history.ts";
-import { checkLayer, draftIssue, judge, readLayer, STAGES, select } from "./retro-lessons.ts";
+import {
+  checkAgents,
+  checkLayer,
+  draftIssue,
+  judge,
+  readLayer,
+  STAGES,
+  select,
+} from "./retro-lessons.ts";
 import { markStep } from "./retro-mark.ts";
 import { RATE_CARD, type RateCard } from "./retro-rates.ts";
 import { escaped, lessonsCovering, readRecords } from "./retro-records.ts";
@@ -177,7 +185,10 @@ async function report(context: CliContext): Promise<number> {
 async function lessonsCommand(context: CliContext, args: string[]): Promise<number> {
   const layer = await readLayer(context.root);
   if (context.flags.check) {
-    const problems = checkLayer(layer, context.config.retro.lessonsBudget);
+    const problems = [
+      ...checkLayer(layer, context.config.retro.lessonsBudget),
+      ...(await checkAgents(context.root)),
+    ];
     if (problems.length === 0)
       return print(`Lessons: ${layer.lessons.length}, all complete and within budget.`);
     return print(problems.join("\n")) + 1;

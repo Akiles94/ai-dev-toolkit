@@ -11,7 +11,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   whenever asked, never mid-task. It reads the digest of `aidt retro`, opens at most
   `retro.maxDiffs` candidate diffs, and proposes one change per finding, routed to the earliest
   stage that could have avoided it and mechanical checks first. The user approves each proposal;
-  a rejected one is remembered with its reason. It never edits the toolkit's agent files.
+  a rejected one is remembered with its reason. It changes an agent file only as a diff the user
+  approves, and may propose on a single recorded finding under `retro.minCases` (now 3).
 - **`aidt retro [--json] [--since] [--unshallow]`**: what went wrong and what it cost, offline and
   with no model. Corrections are found by what they rewrite (recent or released lines), not by
   their messages, with their age, test, chain and release; a partial clone says how much history is

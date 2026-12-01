@@ -132,7 +132,7 @@ S2 · One module per resource (1)
 | `demo.voices`, `demo.piper` | `~/.cache/aidt/voices`, `piper` | Where the voice models are; the Piper command |
 | `qa.output` | `.aidt/qa` | Where a walk's screenshots, page texts and log go; when the walk creates it, it adds a `.gitignore` |
 | `retro.recentDays` | `14` | Rewriting lines younger than this makes a commit a correction candidate ([retro](retro.md)) |
-| `retro.minCases` | `5` | Under this many cases a figure says «not enough data» instead of a trend |
+| `retro.minCases` | `3` | Under this many cases a figure says «not enough data» instead of a trend; a recorded reviewer, QA or user finding may still justify a «single evidence» proposal |
 | `retro.digestBudget`, `retro.maxDiffs` | `8000`, `15` | Tokens of the digest (heaviest candidates first, the rest counted) and the candidate diffs the agent opens |
 | `retro.lessonsBudget`, `retro.quietBlocks` | `1500`, `3` | Tokens an agent loads from the lessons for one task; retros a lesson stays quiet, with a check, before it may be deleted |
 | `retro.maxHunks`, `retro.releaseTags` | `200`, `""` | A commit with more hunks is a bulk change; the tag pattern of releases (every tag when empty) |

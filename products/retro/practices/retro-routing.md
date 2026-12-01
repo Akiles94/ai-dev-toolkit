@@ -16,9 +16,19 @@ costs more (the digest's «cost per defect» shows how much more when it is meas
 | Setting | A config value, a tier, a budget | The process, not the code: a limit too loose, an agent on the wrong tier |
 
 Lessons for the first five are entries of `.aidt/lessons/`, tagged with their stages and the files
-they are about: an agent loads only the entries for the code its task touches. The retro never
-edits the toolkit's agent files: `aidt add` never overwrites them, so a project that edits them
-stops getting the toolkit's updates.
+they are about: an agent loads only the entries for the code its task touches. `aidt retro lessons
+--check` also fails when an installed agent no longer calls `aidt retro lessons <its stage>`, because
+then its lessons are never read.
+
+## Agent files: by diff, on approval
+
+A question, a plan-check item or a checklist item that should hold for every task of every area is
+not a lesson about one code area: it is a change of the stage's own agent file. The retro proposes it
+as a unified diff of `.aidt/agents/<agent>.md` in the report, and applies it only on the user's yes.
+Rules: one item per proposal, a few lines; never `retro.md` itself; never remove the lessons line;
+prefer a lesson when the mistake belongs to one code area. The cost is real and the report says it:
+`aidt add` never overwrites an edited agent, so the project stops receiving the toolkit's changes to
+that file and must merge them by hand (`aidt add` lists the files that differ).
 
 ## Mechanical first
 
@@ -31,7 +41,9 @@ an earlier stage, never into longer text.
 ## Evidence and its end
 
 - Every proposal cites its evidence: commits, tasks, findings. Under `retro.minCases` cases, list
-  the cases and say «not enough data» instead of a trend.
+  the cases and say «not enough data» instead of a trend. A proposal may still be made on a recorded
+  finding of a reviewer, the QA or the user: mark it «single evidence», prefer a mechanical check, and
+  say what would show it was wrong. Commits alone under `retro.minCases` never justify a proposal.
 - Every lesson says what would show it worked. The next retro judges it: «did not work» when its
   mistake came back; «can be deleted» when it stayed quiet for `retro.quietBlocks` retros and a
   check covers it. The lessons layer must not only grow.

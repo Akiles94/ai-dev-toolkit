@@ -10,6 +10,8 @@ type Stage = "reviewer" | "qa" | "after-merge";
 
 interface Finding {
   by: Stage;
+  /** The task whose passed section it corrects (section ids repeat across tasks). */
+  task?: string;
   /** `undefined` for a correction found after the merge: nothing rated it. */
   severity?: Severity;
   section?: string;
@@ -127,9 +129,12 @@ async function changedAfter(root: string, path: string, approved?: string): Prom
 
 async function readTask(root: string, task: string, unreadable: string[]) {
   const dir = join(".aidt", "tasks", task);
+  const raw = await read(join(root, dir, "state.json"));
+  // A file, or a folder without a state, is not a workflow task: not available, not unreadable.
+  if (raw === undefined) return undefined;
   let state: TaskState;
   try {
-    state = JSON.parse((await read(join(root, dir, "state.json"))) ?? "") as TaskState;
+    state = JSON.parse(raw) as TaskState;
   } catch {
     unreadable.push(join(dir, "state.json"));
     return undefined;
@@ -171,10 +176,13 @@ export function escaped(records: Records, corrections: Corrections): Finding[] {
   const passed = records.tasks.flatMap((t) =>
     t.sections.filter((s) => s.verdict === "PASS" && s.commit).map((s) => ({ ...s, task: t })),
   );
+  // A section of a later task fixes what a stage caught (a QA finding): it did not escape.
+  const sectionCommits = records.tasks.flatMap((t) => t.sections.map((s) => s.commit ?? "-"));
   const found: Finding[] = [];
   for (const c of corrections.candidates) {
+    if (sectionCommits.some((commit) => c.sha.startsWith(commit))) continue;
     const hit = passed.find((s) => c.rewrites.some((r) => r.sha.startsWith(s.commit ?? "-")));
-    if (hit) found.push({ by: "after-merge", section: hit.id, source: c.sha });
+    if (hit) found.push({ by: "after-merge", task: hit.task.task, section: hit.id, source: c.sha });
   }
   return found;
 }

@@ -69,7 +69,7 @@ export interface DigestInput {
   corrections: Corrections;
   lessons: { sha: string; lesson: string | undefined }[];
   records: Records;
-  escaped: { section?: string; source: string }[];
+  escaped: { task?: string; section?: string; source: string }[];
   costs: Map<string, BlockCost>;
   minCases: number;
   digestBudget: number;
@@ -172,8 +172,7 @@ function tasks(input: DigestInput): TaskView[] | "not available" {
       const key = `${f.by} ${f.severity ?? "unrated"}`;
       findings[key] = (findings[key] ?? 0) + 1;
     }
-    const sections = new Set(t.sections.map((s) => s.id));
-    const afterMerge = input.escaped.filter((e) => e.section && sections.has(e.section)).length;
+    const afterMerge = input.escaped.filter((e) => e.task === t.task).length;
     if (afterMerge > 0) findings["after-merge"] = afterMerge;
     return {
       task: t.task,

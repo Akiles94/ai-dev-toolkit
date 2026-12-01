@@ -46,6 +46,9 @@ describe("readRecords", () => {
         { id: "S1", name: "W", status: "pending" },
       ]),
       ".aidt/tasks/feat-bad/state.json": "{ broken",
+      // An index file and a folder with no state are not tasks, and not unreadable either.
+      ".aidt/tasks/README.md": "# Tasks\n",
+      ".aidt/tasks/feat-old/spec.md": "# An old spec\n",
     });
 
     const records = await readRecords(f.repo);
@@ -75,9 +78,15 @@ describe("readRecords", () => {
     // A later correction of the code that section passed escaped the review.
     const found = escaped(
       records,
-      corrections(correction("fff0001", { files: ["a.ts"] }, ["abc1234ffff"])),
+      corrections(
+        correction("fff0001", { files: ["a.ts"] }, ["abc1234ffff"]),
+        // The fix of a QA finding, made as a section of a later task, is not an escaped defect.
+        correction("abc1234aaaa", { files: ["a.ts"] }, ["abc1234ffff"]),
+      ),
     );
-    expect(found).toEqual([{ by: "after-merge", section: "S1", source: "fff0001" }]);
+    expect(found).toEqual([
+      { by: "after-merge", task: "feat-orders", section: "S1", source: "fff0001" },
+    ]);
   });
 
   it('R7: a correction on a file a lesson cites is "a lesson existed"', async () => {

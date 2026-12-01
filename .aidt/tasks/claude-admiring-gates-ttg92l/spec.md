@@ -1,6 +1,6 @@
 # retro · A retrospective that learns from the project and feeds the workflow
 
-> Branch: `claude/admiring-gates-ttg92l` · Source: conversation with the maintainer, 27/11/2026 · Mode: full · Status: approved (27/11/2026; R10, R19 and R28 reworded and R30 added when the plan was approved, 29/11/2026)
+> Branch: `claude/admiring-gates-ttg92l` · Source: conversation with the maintainer, 27/11/2026 · Mode: full · Status: approved (27/11/2026; R10, R19 and R28 reworded and R30 added when the plan was approved, 29/11/2026; R28 reworded again at S13, 01/12/2026: the second run is a public project)
 
 ## Goal
 
@@ -120,10 +120,10 @@ not made twice and each agent runs on the model it needs.
   does step by step, a real run, cost and model measured and how, its limits), a row in the
   README's table and quick start, its section in `docs/design.md`, its commands in `docs/cli.md`,
   and an entry in the CHANGELOG.
-- **R28** The documentation's two real runs are ai-dev-toolkit (git only) and a second project with
-  full records, kept in the examples repository, with their cost measured as the README's «How these
-  numbers were measured» describes. The second project is private: of its run, only what the
-  maintainer has agreed to publish appears, and the fixtures hold the content of no project.
+- **R28** The documentation's two real runs are ai-dev-toolkit (git only) and a public project with
+  full workflow records (the examples repository), kept in the examples repository, with the agent's
+  cost measured and how it was measured. No private project's content appears in the documentation,
+  the examples or the fixtures.
 - **R29** `npm run verify` stays green: its tests cover each requirement above, and the product's
   agent and templates are covered like the other products'.
 

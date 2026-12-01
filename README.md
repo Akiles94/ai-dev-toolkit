@@ -78,6 +78,8 @@ is kept in full, so you can see the results before installing anything. Measured
 | [Full workflow](https://github.com/Akiles94/ai-dev-toolkit-examples/tree/main/examples/storefront), ticket to a web page in 3 reviewed sections | Sonnet | 6 min 40 s | $1.65 |
 | [Demo](docs/demo.md#cost-and-model), that page as a 1 min 20 s narrated video | Sonnet | 4 min 40 s | $0.28 |
 | [QA](docs/qa.md#cost-and-model), that page used as each person: three passes, 4 🟡 found and fixed, then PASS | Sonnet | 6 min 40 s | $1.44 |
+| [Retro](docs/retro.md#two-real-runs), ai-dev-toolkit's 175 commits: 15 diffs read, 5 proposals | Sonnet | 1 min 10 s | $0.51 |
+| [Retro](docs/retro.md#two-real-runs), the storefront's workflow records: 4 proposals | Sonnet | 1 min 0 s | $0.52 |
 | [Context](docs/context.md#measured), closing a block: a status 80 % shorter, 5 summaries | Sonnet | 1 min 5 s | $0.28 |
 
 ### How these numbers were measured
@@ -96,6 +98,9 @@ is kept in full, so you can see the results before installing anything. Measured
   ($2.82 more).
 - **Rendering a demo costs no tokens:** the $0.28 is the agent writing the script; rendering it
   again later took 1 min 50 s and nothing else.
+- **The retro runs** were measured differently: in a Claude Code cloud session with no one
+  answering, so approving and applying its proposals are not in their cost. `aidt retro` itself
+  costs no tokens.
 - **Not measured:** GitHub Copilot, which bills by premium requests of your plan and uses the model
   selected in the chat or [configured per tier](docs/cli.md#models).
 

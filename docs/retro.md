@@ -96,6 +96,26 @@ folders of this repository and its worktrees. Only counts, models, times and bra
 never the text of a conversation. `aidt retro` runs offline and sends nothing. With a subscription,
 the cost at API prices is a reference, not a bill.
 
+## Two real runs
+
+Kept in full, with each `aidt retro` output and the agent's report: [examples/retro](https://github.com/Akiles94/ai-dev-toolkit-examples/tree/main/examples/retro).
+
+| Run | `aidt retro` (no tokens) | The agent | Cost |
+|---|---|---|---|
+| **ai-dev-toolkit**, git only: 175 commits, 28 `fix`, no `.aidt/` | 0.6 s. 24 `fix` analysed and 4 «not traceable» (they only add lines or only touch prompts); the chain of five `fix(qa)`, each correcting the previous one (the walk's proxy, the end of a walk, cut answers), and chains of three in `demo` and `context`; 32 % of corrections without a test | Opened 15 of 69 candidate diffs and made 5 proposals, 4 of them tests: one row per way a QA walk can leave the machine, one helper that checks no process outlives a demo, the context reader's tests driven by CommonMark examples, a property test on walkthrough section sizes | $0.51 · 1 min 10 s |
+| **The examples repository**, full workflow records: 36 commits, tasks SHOP-40 and SHOP-41 | 0.7 s. One review pass per section, QA found 4 🟡 and 1 ℹ️, the reviewer 0, nothing escaped after the merge; one correction where a rule already existed (`AGENTS.md`: errors are a code and a JSON body); cost per block «unknown» (its sessions ran on another machine) | Opened all 6 candidates and made 4 proposals: a test that sends malformed bodies to every JSON route (the rule existed and did not stop QA-02, so it becomes a check), two refiner lessons (when a message ends, what a page shows on a phone), and an observation with no change: the reviewer cannot find what the spec never said | $0.52 · 1 min 0 s |
+
+**How these were measured:** Claude Code on the web, one separate cloud session per project,
+model `claude-sonnet-5-5` (the agent's tier, `balanced`), on 2026-12-01. No one answered: the agent
+wrote its report with every proposal and stopped, so approving, applying and `aidt retro close` are
+not in the cost. The cost is what Claude Code recorded for the session (`total_cost_usd`, API list
+prices, mostly cache reads); the time is the session's turn. One run each.
+
+Both runs found bugs in the toolkit before it shipped: chains linked through every same-day rewrite
+(«chain 15»), three fixes to prompts vanished, a `README.md` in `.aidt/tasks/` read as a task, the
+fixes of QA findings counted again as escaped, and a block whose records were elsewhere cost «$0»
+instead of «unknown». Each one is fixed and has its test.
+
 ## Limits
 
 - Candidates are not verdicts: a refactor of yesterday's lines looks like a correction, so the agent

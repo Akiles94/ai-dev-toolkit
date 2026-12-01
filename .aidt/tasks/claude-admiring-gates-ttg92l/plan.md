@@ -152,7 +152,7 @@ Proposed by the planner and approved by the user with the plan (29/11/2026).
 | S10 | The agent and its practice | `retro.md`, routing, mechanical first, model advice, offering | `products/retro/` | ~290 | R16, R17, R21, R22, R23, R24, R29, R30 |
 | S11 | Install and wiring | `aidt add retro`, help, config keys (`retro.*`, with `digestBudget` and `maxDiffs`), sync for both tools | `add.command.ts`, `cli.ts`, `config.ts` | ~90 | R26 |
 | S12 | Documentation | `docs/retro.md`, README, design, cli, CHANGELOG, block-close offer | docs | ~280 | R24, R27 |
-| S13 | The two real runs | ai-dev-toolkit and project A run; cost measured; of project A only what the maintainer agrees to publish | docs, examples | ~120 | R28 |
+| S13 | The two real runs | ai-dev-toolkit (git only) and the examples repository (full records); the agent's cost measured | docs, examples | ~120 | R28 |
 
 About 2,520 production lines in 14 sections, 14 PRs in a stack. Tests are not counted.
 
@@ -306,9 +306,12 @@ About 2,520 production lines in 14 sections, 14 PRs in a stack. Tests are not co
 
 ### S13 · The two real runs
 
-- **Goal:** run `aidt retro` and the agent on ai-dev-toolkit (git only) and on project A (full
-  records), keep both in full, and put their measured cost and time in the page with the README's
-  «How these numbers were measured». The retro's own cost is read by `aidt retro` from its record.
+- **Goal:** run `aidt retro` and the agent on ai-dev-toolkit (git only) and on the public examples
+  repository (full workflow records), keep both in full in the examples repository, and put their
+  measured cost and time in the page, saying how they were measured. Changed at the build
+  (01/12/2026, the maintainer): the second run is a public project instead of the private one, and
+  the agent runs in a separate cloud session with no one answering (it writes its proposals and
+  stops), not `claude -p` with approvals typed by hand.
 - **Depends on:** S12
 - **Done when:** the page shows both runs with figures; `npm run verify` is green.
 

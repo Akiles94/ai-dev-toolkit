@@ -67,6 +67,19 @@ describe("retro agent", () => {
   });
 });
 
+describe("retro real runs", () => {
+  it("R28: the page shows both runs with cost and how it was measured", () => {
+    const page = doc("docs/retro.md");
+    const runs = page.slice(page.indexOf("## Two real runs"), page.indexOf("## Limits"));
+    expect(runs).toContain("**ai-dev-toolkit**, git only");
+    expect(runs).toContain("**The examples repository**, full workflow records");
+    expect(runs.match(/\| \$\d+\.\d{2} · \d+ min \d+ s \|/g)).toHaveLength(2);
+    expect(runs).toContain("**How these were measured:**");
+    expect(runs).toContain("ai-dev-toolkit-examples/tree/main/examples/retro");
+    expect(doc("README.md")).toContain("[Retro](docs/retro.md#two-real-runs)");
+  });
+});
+
 describe("retro documentation", () => {
   it("R27: the page, the README row, the design section, cli.md and the CHANGELOG exist", () => {
     const page = doc("docs/retro.md");

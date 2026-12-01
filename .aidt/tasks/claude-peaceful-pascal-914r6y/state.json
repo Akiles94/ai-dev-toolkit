@@ -4,11 +4,28 @@
   "ticket": "retro-evidence",
   "mode": "light",
   "control": "standard",
-  "phase": "plan",
+  "phase": "build",
   "approvals": {
-    "spec": "2026-12-01T18:01:57Z"
+    "spec": "2026-12-01T18:01:57Z",
+    "plan": "2026-12-01T18:17:32Z"
   },
-  "sections": [],
+  "sections": [
+    {
+      "id": "S1",
+      "name": "Back to the spec",
+      "status": "pending"
+    },
+    {
+      "id": "S2",
+      "name": "Broad paths",
+      "status": "pending"
+    },
+    {
+      "id": "S3",
+      "name": "The measured run",
+      "status": "pending"
+    }
+  ],
   "steps": [
     {
       "agent": "planner",

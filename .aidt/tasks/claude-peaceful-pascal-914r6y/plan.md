@@ -1,6 +1,6 @@
 # Plan · When the retro may propose, and where a stage-wide rule goes
 
-> Spec: [spec.md](spec.md) · Branch: `claude/peaceful-pascal-914r6y` · Status: draft
+> Spec: [spec.md](spec.md) · Branch: `claude/peaceful-pascal-914r6y` · Status: approved (01/12/2026)
 
 ## Approach
 

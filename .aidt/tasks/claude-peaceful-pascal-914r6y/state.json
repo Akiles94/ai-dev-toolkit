@@ -8,5 +8,12 @@
   "approvals": {
     "spec": "2026-12-01T18:01:57Z"
   },
-  "sections": []
+  "sections": [],
+  "steps": [
+    {
+      "agent": "planner",
+      "startedAt": "2026-12-01T18:03:55.671Z",
+      "endedAt": "2026-12-01T18:11:27.523Z"
+    }
+  ]
 }

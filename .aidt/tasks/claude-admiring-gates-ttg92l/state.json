@@ -118,7 +118,9 @@
     {
       "id": "S13",
       "name": "The two real runs",
-      "status": "in-progress"
+      "status": "approved",
+      "commit": "2983b50",
+      "lines": 25
     }
   ]
 }

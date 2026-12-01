@@ -4,6 +4,9 @@
   "ticket": "retro-evidence",
   "mode": "light",
   "control": "standard",
-  "phase": "refine",
+  "phase": "plan",
+  "approvals": {
+    "spec": "2026-12-01T18:01:57Z"
+  },
   "sections": []
 }

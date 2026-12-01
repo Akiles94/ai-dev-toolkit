@@ -1,7 +1,7 @@
 # retro-evidence · When the retro may propose, and where a stage-wide rule goes
 
 > Branch: `claude/peaceful-pascal-914r6y` · Source: the maintainer's request of 01/12/2026, after the
-> two real runs of the retro (examples repository, `examples/retro/`) · Mode: light · Status: draft
+> two real runs of the retro (examples repository, `examples/retro/`) · Mode: light · Status: approved (01/12/2026)
 
 ## Goal
 

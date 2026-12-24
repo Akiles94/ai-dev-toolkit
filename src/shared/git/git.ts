@@ -23,13 +23,20 @@ export async function repoRoot(cwd: string): Promise<string> {
   return (await git(cwd, ["rev-parse", "--show-toplevel"])).trim();
 }
 
-async function refExists(cwd: string, ref: string): Promise<boolean> {
+/** Whether `ref` names a commit here. */
+export async function refExists(cwd: string, ref: string): Promise<boolean> {
   try {
     await git(cwd, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
     return true;
   } catch {
     return false;
   }
+}
+
+/** Tracked and new files, never ignored ones, `/`-separated from the repository root. */
+export async function projectFiles(root: string): Promise<string[]> {
+  const out = await git(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
+  return [...new Set(out.split("\0").filter(Boolean))];
 }
 
 /**

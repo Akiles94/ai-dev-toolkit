@@ -4,9 +4,10 @@ import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { promisify } from "node:util";
-import { prepareIgnoredFolder, readJsonFile } from "../shared/browser/files.ts";
+import { readJsonFile } from "../shared/browser/files.ts";
 import { INSTALL_PLAYWRIGHT, loadPlaywright } from "../shared/browser/playwright.ts";
 import { type CliContext, print, UsageError } from "../shared/cli/cli-context.ts";
+import { prepareIgnoredFolder } from "../shared/files/ignored-folder.ts";
 import { git } from "../shared/git/git.ts";
 import { startApp, stopApp } from "./demo-app.ts";
 import {

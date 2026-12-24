@@ -1,5 +1,5 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { UsageError } from "../cli/cli-context.ts";
 import type { Result } from "../result/result.ts";
 
@@ -26,19 +26,4 @@ export async function readJsonFile<T>(
   if (!parsed.ok)
     throw new UsageError(`${path} is not a valid ${what}:\n  ${parsed.error.join("\n  ")}`);
   return parsed.value;
-}
-
-/**
- * An output folder for files made again from what is committed (videos, screenshots). When this
- * creates it, it gets a `.gitignore` so they stay out of git; a folder that already existed is left
- * as it is (it may hold files that are committed).
- */
-export async function prepareIgnoredFolder(
-  root: string,
-  folder: string,
-  why: string,
-): Promise<void> {
-  const full = join(root, folder);
-  const created = await mkdir(full, { recursive: true });
-  if (created !== undefined) await writeFile(join(full, ".gitignore"), `# ${why}\n*\n`);
 }

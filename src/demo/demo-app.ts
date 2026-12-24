@@ -1,4 +1,5 @@
 import { type ChildProcess, spawn } from "node:child_process";
+import { killTree } from "../shared/process/process-tree.ts";
 import { fail, ok, type Result } from "../shared/result/result.ts";
 
 /** Whether the product answers at `url`, whatever the status. */
@@ -47,7 +48,7 @@ export async function startApp(
   for (let waited = 0; waited < 60_000; waited += 250) {
     if (failedWith !== undefined) {
       // What it left in the background goes too, and with it the pipe that would hold the CLI open.
-      stopApp(child);
+      killTree(child);
       child.stderr?.destroy();
       return fail(`\`${command}\` exited (${failedWith}) before ${url} answered:\n${tail(stderr)}`);
     }
@@ -59,22 +60,10 @@ export async function startApp(
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  stopApp(child);
+  killTree(child);
   child.stderr?.destroy();
   return fail(`${url} did not answer within 60 s after \`${command}\`:\n${tail(stderr)}`);
 }
 
-/**
- * Stops the product and everything it started: its process group (which outlives a shell that
- * put the app in the background), or its process tree on Windows.
- */
-export function stopApp(child: ChildProcess | undefined): void {
-  if (!child?.pid) return;
-  try {
-    if (process.platform === "win32") {
-      spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
-    } else process.kill(-child.pid);
-  } catch {
-    // Already gone.
-  }
-}
+/** Stops the product and everything it started, even what a shell put in the background. */
+export const stopApp: (child: ChildProcess | undefined) => void = killTree;

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join, matchesGlob } from "node:path";
 import { type CliContext, print, UsageError } from "../shared/cli/cli-context.ts";
 import type { AidtConfig } from "../shared/config/config.ts";
-import { git } from "../shared/git/git.ts";
+import { projectFiles } from "../shared/git/git.ts";
 import {
   auditStructure,
   exceptionGlobs,
@@ -12,12 +12,6 @@ import {
 
 const matchesAny = (path: string, globs: readonly string[]): boolean =>
   globs.some((glob) => matchesGlob(path, glob));
-
-/** Tracked and new files, never ignored ones. */
-async function projectFiles(root: string): Promise<string[]> {
-  const out = await git(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
-  return [...new Set(out.split("\0").filter(Boolean))];
-}
 
 /** The source files to audit: by extension, without noise, config, tests or recorded exceptions. */
 async function sourceFiles(root: string, config: AidtConfig): Promise<SourceFile[]> {

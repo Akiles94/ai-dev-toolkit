@@ -84,6 +84,11 @@ export interface AidtConfig {
      */
     origins: string[];
   };
+  /**
+   * The `security` key as written. `aidt security` checks it and fills in its defaults, so a
+   * misspelled setting is an error there and never a silently weaker scan.
+   */
+  security: Record<string, unknown>;
 }
 
 export const DEFAULT_CONFIG: AidtConfig = {
@@ -181,6 +186,7 @@ export const DEFAULT_CONFIG: AidtConfig = {
     subtitles: "file",
   },
   qa: { output: ".aidt/qa", origins: ["local"] },
+  security: {},
 };
 
 const CONFIG_PATH = join(".aidt", "config.json");
@@ -226,5 +232,6 @@ export async function loadConfig(repoRoot: string): Promise<AidtConfig> {
       voice: { ...DEFAULT_CONFIG.demo.voice, ...parsed.demo?.voice },
     },
     qa: { ...DEFAULT_CONFIG.qa, ...parsed.qa },
+    security: { ...parsed.security },
   };
 }

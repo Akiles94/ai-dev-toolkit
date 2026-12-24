@@ -8,6 +8,7 @@ import { contextCommand } from "./context/context.command.ts";
 import { demoCommand } from "./demo/demo.command.ts";
 import { diffCommand } from "./diff/diff.command.ts";
 import { qaCommand } from "./qa/qa.command.ts";
+import { securityCommand } from "./security/cli/security.command.ts";
 import { type CliContext, print, UsageError } from "./shared/cli/cli-context.ts";
 import { loadConfig } from "./shared/config/config.ts";
 import { GitError, repoRoot } from "./shared/git/git.ts";
@@ -39,6 +40,9 @@ Usage
                                            (--sample: the first scene only, to check the format)
   aidt qa walk <file> [--json]             Play a QA walk in a real browser, one context per person,
                                            and print what the app answered at each step, no model
+  aidt security scan [--changed-only [--base <ref>]] [--update-baseline]
+                                           Semgrep, Trivy and Gitleaks as one report, failing only
+                                           on findings the baseline does not accept
   aidt walkthrough plan [source] [--json]  Split a large change into sections to review in order
   aidt walkthrough start <ref> [name]      Check <ref> out in an ignored worktree and plan it
                        [--base <ref>]      (under .aidt/walkthrough/; nothing is committed)
@@ -55,8 +59,10 @@ Other
   -v, --version   Show the version
 
 Exit codes: 0 ok · 1 findings (--check, invalid agents, stack not ready, context over budget,
-            a demo or a walk stopped at a step, a demo stopped by its recording)
-            2 usage or git error, a tool to install, an app that did not start or does not answer`;
+            a demo or a walk stopped at a step, a demo stopped by its recording, new security
+            findings)
+            2 usage or git error, a tool to install, an app that did not start or does not answer,
+            a security scan that could not complete`;
 
 function version(): string {
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -78,6 +84,8 @@ function parseCli(argv: string[]) {
       from: { type: "string" },
       "dry-run": { type: "boolean" },
       sample: { type: "boolean" },
+      "changed-only": { type: "boolean" },
+      "update-baseline": { type: "boolean" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
     },
@@ -109,6 +117,7 @@ async function main(argv: string[]): Promise<number> {
   if (command === "context") return contextCommand(context, rest[0]);
   if (command === "demo") return demoCommand(context, rest);
   if (command === "qa") return qaCommand(context, rest);
+  if (command === "security") return securityCommand(context, rest[0]);
   if (command === "walkthrough") return walkthroughCommand(context, rest);
   throw new UsageError(`Unknown command "${command}". Run aidt --help.`);
 }

@@ -1,0 +1,104 @@
+{
+  "stdout": {
+    "version": "1.190.0",
+    "results": [
+      {
+        "check_id": "command-injection",
+        "path": "src/app.js",
+        "start": {
+          "line": 6,
+          "col": 5,
+          "offset": 114
+        },
+        "end": {
+          "line": 7,
+          "col": 24,
+          "offset": 157
+        },
+        "extra": {
+          "message": "Command built from input",
+          "metadata": {
+            "cwe": "CWE-78: OS Command Injection"
+          },
+          "severity": "WARNING",
+          "fingerprint": "requires login",
+          "lines": "requires login",
+          "validation_state": "NO_VALIDATOR",
+          "engine_kind": "OSS"
+        }
+      },
+      {
+        "check_id": "eval-detected",
+        "path": "src/app.js",
+        "start": {
+          "line": 8,
+          "col": 15,
+          "offset": 173
+        },
+        "end": {
+          "line": 8,
+          "col": 35,
+          "offset": 193
+        },
+        "extra": {
+          "message": "eval on req.query.expr runs arbitrary code",
+          "metadata": {
+            "cwe": [
+              "CWE-95: Eval Injection"
+            ],
+            "owasp": [
+              "A03:2021 - Injection"
+            ],
+            "confidence": "MEDIUM",
+            "references": [
+              "https://owasp.org/Top10/A03_2021-Injection/"
+            ]
+          },
+          "severity": "ERROR",
+          "fingerprint": "requires login",
+          "lines": "requires login",
+          "validation_state": "NO_VALIDATOR",
+          "engine_kind": "OSS"
+        }
+      },
+      {
+        "check_id": "eval-detected",
+        "path": "src/app.js",
+        "start": {
+          "line": 12,
+          "col": 9,
+          "offset": 235
+        },
+        "end": {
+          "line": 12,
+          "col": 28,
+          "offset": 254
+        },
+        "extra": {
+          "message": "eval on req.body.expr runs arbitrary code",
+          "metadata": {
+            "cwe": [
+              "CWE-95: Eval Injection"
+            ],
+            "owasp": [
+              "A03:2021 - Injection"
+            ],
+            "confidence": "MEDIUM",
+            "references": [
+              "https://owasp.org/Top10/A03_2021-Injection/"
+            ]
+          },
+          "severity": "ERROR",
+          "fingerprint": "requires login",
+          "lines": "requires login",
+          "validation_state": "NO_VALIDATOR",
+          "engine_kind": "OSS"
+        }
+      }
+    ],
+    "errors": []
+  },
+  "sources": {
+    "src/app.js": "// A comment added above everything.\nimport { exec } from \"node:child_process\";\n\n\nexport function ping(req) {\n    exec(\"ping -c 1 \" +\n        req.query.host);\n    return    eval(req.query.expr);\n}\n\nexport function other(req) {\n\treturn eval(req.body.expr);\n}\n"
+  }
+}

@@ -14,6 +14,8 @@ export interface Flags {
   from?: string | undefined;
   "dry-run"?: boolean | undefined;
   sample?: boolean | undefined;
+  "changed-only"?: boolean | undefined;
+  "update-baseline"?: boolean | undefined;
 }
 
 /** What every command receives: where the repository is, its config and the options given. */

@@ -1,0 +1,27 @@
+{
+  "stdout": [
+    {
+      "RuleID": "generic-api-key",
+      "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+      "StartLine": 2,
+      "EndLine": 2,
+      "StartColumn": 4,
+      "EndColumn": 46,
+      "Match": "api_key: \"NOT-A-REAL-SECRET-only-for-tests\"",
+      "Secret": "NOT-A-REAL-SECRET-only-for-tests",
+      "File": "src/settings.js",
+      "SymlinkFile": "",
+      "Commit": "",
+      "Entropy": 4.53891,
+      "Author": "",
+      "Email": "",
+      "Date": "",
+      "Message": "",
+      "Tags": [],
+      "Fingerprint": "src/settings.js:generic-api-key:2"
+    }
+  ],
+  "sources": {
+    "src/settings.js": "export const settings = {\n  api_key: \"NOT-A-REAL-SECRET-only-for-tests\",\n};\n"
+  }
+}

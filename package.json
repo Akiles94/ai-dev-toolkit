@@ -39,6 +39,13 @@
   "bin": {
     "aidt": "dist/cli.js"
   },
+  "exports": {
+    "./security": {
+      "types": "./dist/security/index.d.ts",
+      "default": "./dist/security/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "products",
@@ -65,6 +72,9 @@
     "@biomejs/biome": "^2.5.3",
     "@types/node": "^24.0.0",
     "@vitest/coverage-v8": "^4.1.12",
+    "ajv": "^8.20.0",
+    "ajv-draft-04": "^1.0.0",
+    "ajv-formats": "^3.0.1",
     "jscpd": "^5.4.2",
     "knip": "^6.44.1",
     "typescript": "^5.9.0",

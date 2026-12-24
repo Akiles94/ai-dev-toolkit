@@ -81,7 +81,9 @@ Spend effort where the risk is, and keep the token cost bounded.
      misses the failing case.
 4. **Use the tools' output.** Read what static analysis reports (linter, type checker, Semgrep,
    CodeQL when the project has them), not only whether it passed. A problem on a changed line
-   becomes a finding. Their output costs no tokens to produce; reuse it before reasoning.
+   becomes a finding. Their output costs no tokens to produce; reuse it before reasoning. When
+   `.review/security.md` exists (`aidt security scan` writes it), read it: check it is newer than
+   the change, and treat a scanner it lists as not completed as not run.
 5. **Write each finding concretely:** `file:line`, severity, the problem in one sentence, the
    scenario that fails with real values ("with `items = []`, line 42 reads `items[0].id` and
    throws"), and the fix as a `suggestion` block when it fits in a few lines.

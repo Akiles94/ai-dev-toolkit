@@ -8,10 +8,12 @@ npx @akiles94/ai-dev-toolkit <command>     # no install
 npm install -g @akiles94/ai-dev-toolkit    # then: aidt <command>
 ```
 
-Requires Node 24 and git. No network calls, no telemetry. Exit codes: `0` ok · `1` findings
+Requires Node 24 and git. No telemetry, and no network calls of its own (`stack submit` uses your
+code host's CLI; `security scan` runs scanners that download rules and advisories). Exit codes: `0` ok · `1` findings
 (`--check`, a broken rule, a stack not ready, a context over budget, a demo or a QA walk stopped
-at a step, a demo stopped by its recording) · `2` usage or git error, a tool a demo or a walk needs
-that is not installed, or an app that did not start or does not answer.
+at a step, a demo stopped by its recording, new security findings) · `2` usage or git error, a tool
+a demo or a walk needs that is not installed, an app that did not start or does not answer, or a
+security scan that could not complete.
 
 ## Which changes
 
@@ -38,6 +40,7 @@ Every command that reads a diff takes the same source options. The default is
 | `aidt demo render <script> [--sample]` | Record a demo script as a narrated video, its subtitles and a PR text, with no model; `--sample` renders the first scene only ([demo](demo.md)) |
 | `aidt qa walk <file> [--json]` | Play a QA walk in a real browser, one context per person, and print what the app answered at each step, with no model; the app must already be running ([qa](qa.md#the-walk)) |
 | `aidt context check [--json]` | What every session loads (rules files, the status) against its token budget, and the status's «Read first» paths exist ([context](context.md)) |
+| `aidt security scan [--changed-only [--base <ref>]] [--update-baseline]` | Semgrep, Trivy and Gitleaks as SARIF and Markdown; fails only on findings the baseline does not accept ([security](security.md)) |
 | `aidt walkthrough plan [--json]` | Split a change into sections of at most 300 lines, in reading order |
 | `aidt walkthrough start <ref> [name]` / `finish <name>` | Check a change out in an ignored local copy under `.aidt/walkthrough/` and plan it / remove it |
 
@@ -120,6 +123,7 @@ S2 · One module per resource (1)
 | `context.always` | `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` | Rules files the tools load by themselves; `CLAUDE.md` `@` imports are followed |
 | `context.start` | `[".aidt/status.md"]` | Files every session reads first |
 | `context.budget` | `{ "always": 3000, "start": 2500 }` | Estimated tokens each layer may take before `aidt context check` fails |
+| `security` | `{}` | The security scan: preset, scanners, threshold, baseline and reports ([security](security.md#configuration)) |
 | `demo.start` | none | The command that starts your app for a demo; never read from a script |
 | `demo.voice` | `{ "language": "en-US", "gender": "female" }` | The demo's voice: `en-US`, `en-GB`, `es-ES`, `es-419`, `female` or `male`; or `model` for any Piper voice |
 | `demo.subtitles` | `file` | `file` (a `.vtt`), `burned` (drawn into the video) or `none` |

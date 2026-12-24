@@ -20,6 +20,7 @@ Each product is independent and installable alone. The `refiner`, the `reviewer`
 |---|---|---|
 | `workflow` | `refiner`, `planner`, `builder`, `reviewer` agents + scripts; `walkthrough` agent for other people's PRs | — |
 | `structure` | Code organisation: common rules, 3 levels, stack presets, `aidt structure audit`, `architect` agent (§6c) | — (the workflow reads it if present) |
+| `security` | `aidt security scan`: Semgrep, Trivy and Gitleaks, one finding model, a baseline, SARIF and Markdown (§5.4e) | the scanners, installed by the user |
 | `init` | Guided creation of project AI files | — |
 | `profile` | Guided creation of the developer profile | — |
 | `docs` | Living docs for people (business flows + reference), checked in CI | [`living-docs`](https://github.com/Akiles94/living-docs) (npm, TS only) |
@@ -150,6 +151,13 @@ A video that walks what a task built, screen by screen, with a voice that explai
 - **Voice and subtitles, in the config** (`demo` in `.aidt/config.json`, §9): `voice.language` (a language and variant, e.g. `es-ES` for Spain, `es-419` for Latin America, `en-US`) and `voice.gender` (`female` or `male`), which the toolkit maps to an offline voice; `voice.model` names a specific one instead. `subtitles`: `file` (default: a `.vtt` next to the video, nothing over the app), `burned` (drawn into the video, so they show wherever it plays, a PR included) or `none`.
 - **Runs the product** with `.aidt/app.md` (§5.4c); its «Demo» part adds the example person and data, the voice and the format the user approved.
 - **Dependencies:** Playwright and ffmpeg from the project or the system (the CLI says what is missing); the voice model is downloaded once, with the user's yes. v1: web apps and clickable designs; terminal and native mobile later.
+
+### 5.4e Security scan (deterministic)
+`aidt security scan` runs existing scanners as external programs, normalises their output into one finding model, fingerprints each finding without its line number, compares with a committed baseline and fails only on new ones. Exit 1 (findings) and exit 2 (the scan is not reliable) are never the same code. Usage, limits and configuration: [security](security.md).
+
+- **Deterministic first:** the layer that needs no model, and the base for the next one. Comparing findings with the spec and plan (authorization, business logic) is not built yet.
+- **A CLI command, not an agent:** nothing to copy with `aidt add`. The reviewer reads `.review/security.md` when it is there, and code can ask for the findings of some paths (`getFindingsForPaths`, from `@akiles94/ai-dev-toolkit/security`), which a review by sections needs.
+- **No runtime dependency:** the scanners are the user's, never vendored or linked (Semgrep is LGPL-2.1).
 
 ### 5.5 Integrations with `docs` and `context`
 
@@ -430,6 +438,7 @@ TypeScript, Node 24, minimal dependencies.
 | `aidt stack <prepare\|submit>` | Build / publish the stack via the detected delivery adapter |
 | `aidt structure audit` | Check the common structure rules; exceptions from `.aidt/structure.md` |
 | `aidt walkthrough <plan\|start\|finish>` | Split a change into ordered sections; check a PR out in an ignored worktree and remove it (§5.4b) |
+| `aidt security scan` | Run the scanners and fail on new findings only (§5.4e) |
 | `aidt context check [--json]` | What every session loads, against `context.budget`; the status's reading list exists (§6d) |
 | `aidt demo render <script>` | Record a demo script as a narrated video with subtitles, no model (§5.4d) |
 | `aidt qa walk <file>` | Play a QA walk in a real browser, one context per person, and print what the app answered at each step, no model (§5.4c) |
@@ -440,7 +449,7 @@ Agents call these scripts instead of doing mechanical work with tokens. Adapters
 ## 12. Distribution and security
 
 - Public repo, MIT. Every product can be copied by hand (for locked-down environments).
-- npm package `aidt` (or `npx`): no install scripts, no network calls, no telemetry, minimal pinned dependencies, signed provenance.
+- npm package `aidt` (or `npx`): no install scripts, no network calls of its own, no telemetry, minimal pinned dependencies, signed provenance.
 - VS Code extension: later and optional. Nothing depends on it.
 - Integrated packages: `living-docs` has no runtime dependencies; `easy-repo-context` has one (`yaml`). Both are optional; neither calls a model or the network.
 

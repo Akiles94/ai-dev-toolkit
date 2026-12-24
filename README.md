@@ -56,10 +56,12 @@ Then, in your AI tool:
 | `demo` | A narrated video of what a task built, screen by screen, for whoever reviews the PR. The agent writes a short script; `aidt demo render` records it with a real browser and an offline voice, so rendering it again after a fix costs no tokens. Voice by language (Spain or Latin American Spanish, English) and gender, subtitles optional. | [demo](docs/demo.md) |
 | `qa` | Uses the product as each person who will use it, plus someone with bad intentions, and reports the dead ends, bugs, contradictions and broken promises a reviewer of the diff cannot see, with PASS/FAIL. The agent writes each walk as JSON; `aidt qa walk` plays it in a real browser with no tokens, and playing it again reproduces the finding. Brings the plan check the planner goes through before building. | [qa](docs/qa.md) |
 | `context` | What every new AI session reads, kept in layers with a token budget a script checks: a short status rewritten when each block closes, the block's story in its own folder, and a reading list for the next session. | [context](docs/context.md) |
+| `security scan` | Semgrep, Trivy and Gitleaks as one report (SARIF and Markdown), failing only on new findings, not on the debt you already accepted. Deterministic checks only, **no claim of exhaustive coverage**, no cross-file analysis, no dynamic testing. | [security](docs/security.md) |
 | `aidt` CLI | The mechanical work, done by scripts instead of tokens: diff stats without noise, section limits, guide-comment cleanup, stacked PRs, structure audit. | [cli](docs/cli.md) |
 
 Everything is copied into your repo as plain Markdown and becomes yours to edit. No runtime
-dependency, no network calls, no telemetry.
+dependency and no telemetry. `aidt` sends nothing on its own; the programs you ask it to run may
+(`aidt stack submit` reaches your code host, the security scanners download rules and advisories).
 
 Each page explains what the tool does step by step and shows a real run on
 [shop-api](https://github.com/Akiles94/ai-dev-toolkit-examples), a small demo repository where every output

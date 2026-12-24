@@ -20,7 +20,7 @@ Findings appear as annotations on the PR.
 ## How the code is organised
 
 - One folder per command flow under `src/` (`add/`, `clean/`, `diff/`, `check/`, `stack/`,
-  `structure/`, `sync/`), and `shared/` with one subject per folder. A flow imports only itself and
+  `structure/`, `security/`, `sync/`), and `shared/` with one subject per folder. A flow imports only itself and
   `shared`; `src/architecture.test.ts` enforces it.
 - File names say their role: `<what>.command.ts`, `<what>.port.ts`, `<what>.test.ts` next to the file.
 - Expected errors are values (`Result`), not exceptions. Every export has a doc comment.

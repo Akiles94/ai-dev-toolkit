@@ -4,9 +4,11 @@
 
 - **No runtime dependencies.** The published package contains its own compiled code and plain
   Markdown/JSON files, nothing else.
-- **No install scripts, no network calls, no telemetry.** `aidt` reads and writes files in your
-  repository and runs `git`. Only `aidt stack submit` talks to your code host, through the `gh` or
-  `glab` CLI you already have, and only when you run it.
+- **No install scripts, no telemetry, no network calls of its own.** `aidt` reads and writes files
+  in your repository and runs `git`. Two commands run programs you installed that do use the network,
+  only when you run them: `aidt stack submit` talks to your code host through `gh` or `glab`, and
+  `aidt security scan` runs Semgrep, Trivy and Gitleaks (Semgrep downloads rule sets, Trivy its
+  vulnerability database).
 - **No model calls.** The CLI never calls an AI model. The agents run inside the AI tool you already
   use, with the permissions that tool gives them.
 - **You own the copied files.** `aidt add` copies plain files into `.aidt/`; review them like any

@@ -3,6 +3,27 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **`aidt security scan`**: runs Semgrep, Trivy and Gitleaks (installed by you, as separate
+  programs), merges their findings into one model and fails only on the ones the committed baseline
+  does not accept. `--update-baseline`, `--changed-only [--base <ref>]` (Trivy still scans the whole
+  project), `failOn` (default `high`), presets `node`, `react` and `next`. Exit 1 for findings, 2
+  when the scan is not reliable. Writes `.review/security.sarif` (SARIF 2.1.0) and
+  `.review/security.md`; secrets are redacted. Fingerprints ignore line numbers and indentation.
+  Deterministic checks only: no cross-file analysis and no claim of exhaustive coverage
+  ([security](docs/security.md)).
+- **`@akiles94/ai-dev-toolkit/security`**: `scan`, `getFindingsForPaths`, `toSarif` and
+  `toMarkdown` from code, with types.
+
+### Changed
+
+- The `reviewer` reads `.review/security.md` when a scan left one.
+- The package declares `exports`: only `./security` and `./package.json` can be imported.
+- `aidt` still makes no network calls of its own, but the security scanners it runs do.
+
 ## [0.6.0] - 2026-11-19
 
 ### Added

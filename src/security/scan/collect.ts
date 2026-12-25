@@ -1,4 +1,5 @@
 import { compareFindings, type Finding } from "../findings/finding.ts";
+import { occurrenceFingerprint } from "../findings/fingerprint.ts";
 import { isSelected, matchesAny } from "./file-filter.ts";
 import type { ScannerOutcome } from "./run-scanner.ts";
 
@@ -20,18 +21,29 @@ function isCounted(finding: Finding, selection: Selection): boolean {
   return isSelected(path, include, exclude);
 }
 
-/** Two findings with the same identity are one: the first in the file stays. */
-function unique(findings: readonly Finding[]): { kept: Finding[]; dropped: number } {
+/**
+ * Tells alike matches of a file apart by their order. The same place reported twice is one finding,
+ * and so is an advisory for the same package, wherever it is installed.
+ */
+function identified(findings: readonly Finding[]): { kept: Finding[]; dropped: number } {
   const byPlace = [...findings].sort(
     (a, b) =>
       a.location.path.localeCompare(b.location.path) ||
       a.location.startLine - b.location.startLine ||
       (a.location.startColumn ?? 0) - (b.location.startColumn ?? 0),
   );
-  const seen = new Map<string, Finding>();
-  for (const finding of byPlace)
-    if (!seen.has(finding.fingerprint)) seen.set(finding.fingerprint, finding);
-  return { kept: [...seen.values()], dropped: findings.length - seen.size };
+  const places = new Map<string, Set<string>>();
+  const kept: Finding[] = [];
+  for (const finding of byPlace) {
+    const { fingerprint, location } = finding;
+    const place = finding.package ? "" : `${location.startLine}:${location.startColumn ?? 0}`;
+    const seen = places.get(fingerprint) ?? new Set<string>();
+    places.set(fingerprint, seen);
+    if (seen.has(place)) continue;
+    seen.add(place);
+    kept.push({ ...finding, fingerprint: occurrenceFingerprint(fingerprint, seen.size) });
+  }
+  return { kept, dropped: findings.length - kept.length };
 }
 
 /**
@@ -68,7 +80,7 @@ function scrub(finding: Finding, secrets: readonly string[]): Finding {
 export function collect(outcomes: readonly ScannerOutcome[], selection: Selection) {
   const secrets = hidden(outcomes.flatMap((o) => o.secrets));
   const parts = outcomes.map(({ run, findings }) => {
-    const { kept, dropped } = unique(findings.filter((f) => isCounted(f, selection)));
+    const { kept, dropped } = identified(findings.filter((f) => isCounted(f, selection)));
     const note = dropped > 0 ? `${dropped} duplicate(s) dropped` : undefined;
     const message = [run.message, note].filter(Boolean).join("; ");
     return {

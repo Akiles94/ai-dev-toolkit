@@ -100,6 +100,21 @@ describe("scan", () => {
     ]);
   });
 
+  it("tells alike matches apart, so a copy of an accepted line is new", async () => {
+    const at = (startLine: number) => finding({ location: { path: "app.ts", startLine } });
+    const run = async (...lines: number[]) => {
+      const semgrep = fakeScanner("semgrep", { findings: lines.map(at) });
+      const { findings } = await scan({ root: featureRepo(), scanners: [semgrep] });
+      return findings.map((f) => f.fingerprint);
+    };
+    const one = await run(3);
+    const two = await run(9, 3);
+    expect(one).toEqual([at(3).fingerprint]);
+    expect(two[0]).toBe(one[0]);
+    expect(new Set(two).size).toBe(2);
+    expect(await run(9, 3)).toEqual(two);
+  });
+
   it("says what happened to each scanner and keeps what the others found", async () => {
     const missing = { available: false, reason: "not_installed", hint: "install it" } as const;
     const old = { available: false, reason: "unsupported_version", hint: "upgrade" } as const;
@@ -126,7 +141,7 @@ describe("scan", () => {
     expect(result.findings).toHaveLength(1);
   });
 
-  it("drops duplicates, and hides a secret one scanner revealed from every finding", async () => {
+  it("drops the same place reported twice, and hides a secret one scanner revealed from every finding", async () => {
     const quoted = finding({
       description: "key hunter22 found",
       location: { path: "app.ts", startLine: 3, snippet: "k = 'hunter22'" },

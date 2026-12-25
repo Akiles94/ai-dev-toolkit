@@ -28,6 +28,14 @@ export const codeFingerprint = (
 ): string => hash([scanner, ruleId, path, normalizeSnippet(snippet)]);
 
 /**
+ * The identity of the nth match (1-based) among the alike ones of a file. The first keeps the plain
+ * one, so a match added to an accepted one is new. Which of them gets reported follows their order:
+ * a copy added above takes the first place, and the one below shows as the new one.
+ */
+export const occurrenceFingerprint = (fingerprint: string, occurrence: number): string =>
+  occurrence === 1 ? fingerprint : hash([fingerprint, String(occurrence)]);
+
+/**
  * A vulnerable dependency: the advisory and the package. Not the version, so a bump that does not
  * fix it keeps its identity.
  */

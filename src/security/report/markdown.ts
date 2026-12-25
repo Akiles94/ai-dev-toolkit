@@ -3,6 +3,8 @@ import { type Finding, type ScanResult, SEVERITIES } from "../findings/finding.t
 // The report a reviewer (person or agent) reads in one pass.
 
 const MAX_FINDINGS = 50;
+const MAX_PACKAGES = 50;
+const MAX_ADVISORIES = 10;
 const SNIPPET_LINES = 5;
 const MAX_LINE = 200;
 const MAX_DESCRIPTION = 500;
@@ -75,6 +77,55 @@ function table(findings: readonly Finding[]): string[] {
   ];
 }
 
+type Vulnerable = Finding & { package: NonNullable<Finding["package"]> };
+
+const isVulnerable = (finding: Finding): finding is Vulnerable => finding.package !== undefined;
+
+/** The findings in the code and its secrets: each with what was matched and how to fix it. */
+function code(findings: readonly Finding[]): string[] {
+  if (findings.length === 0) return [];
+  const shown = findings.slice(0, MAX_FINDINGS);
+  const rest = findings.length - shown.length;
+  return [
+    "## Code and secrets",
+    "",
+    ...table(shown),
+    ...shown.flatMap(detail),
+    ...(rest > 0 ? [`…and ${rest} more, see security.sarif`, ""] : []),
+  ];
+}
+
+/** One row for a package, from its advisories, worst first. */
+function packageRow(advisories: readonly Vulnerable[]): string {
+  const [worst] = advisories as [Vulnerable, ...Vulnerable[]];
+  const installed = [...new Set(advisories.map((f) => f.package.version))].join(", ");
+  const listed = advisories.slice(0, MAX_ADVISORIES).map((f) => {
+    const fix = f.package.fixedIn ? `fixed in ${f.package.fixedIn}` : "no fix";
+    return `${f.ruleId} (${fix})`;
+  });
+  const rest = advisories.length - listed.length;
+  const all = `${mdText(listed.join("; "))}${rest > 0 ? `; +${rest} more` : ""}`;
+  return `| ${worst.severity} | ${mdText(worst.package.name)} | ${mdText(installed)} | ${all} | ${mdText(place(worst))} |`;
+}
+
+/** Grouped by package: an upgrade fixes them together, and there are usually many. */
+function dependencies(findings: readonly Vulnerable[]): string[] {
+  if (findings.length === 0) return [];
+  const packages = [...Map.groupBy(findings, (f) => f.package.name).values()];
+  const rest = packages.length - MAX_PACKAGES;
+  return [
+    "## Dependencies",
+    "",
+    `${findings.length} advisories in ${packages.length} package(s).`,
+    "",
+    "| Severity | Package | Installed | Advisories | Where |",
+    "|---|---|---|---|---|",
+    ...packages.slice(0, MAX_PACKAGES).map(packageRow),
+    "",
+    ...(rest > 0 ? [`…and ${rest} more package(s), see security.sarif`, ""] : []),
+  ];
+}
+
 function incomplete(result: ScanResult): string[] {
   const missing = result.scanners.filter((s) => s.status !== "ok");
   if (missing.length === 0) return [];
@@ -91,12 +142,10 @@ function incomplete(result: ScanResult): string[] {
 
 export function toMarkdown(result: ScanResult): string {
   const fresh = result.findings.filter((f) => !f.suppressed);
-  const shown = fresh.slice(0, MAX_FINDINGS);
-  const rest = fresh.length - shown.length;
   return [
     ...header(result, fresh),
-    ...(shown.length > 0 ? [...table(shown), ...shown.flatMap(detail)] : []),
-    ...(rest > 0 ? [`…and ${rest} more, see security.sarif`, ""] : []),
+    ...code(fresh.filter((f) => !isVulnerable(f))),
+    ...dependencies(fresh.filter(isVulnerable)),
     ...incomplete(result),
   ].join("\n");
 }

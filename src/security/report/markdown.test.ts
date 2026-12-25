@@ -42,6 +42,37 @@ describe("Markdown report", () => {
     expect(report).toContain("a\\|b.ts:1");
   });
 
+  it("lists dependencies by package, after the code, so they cannot crowd it out", () => {
+    const vulnerable = Array.from({ length: 60 }, (_, i) =>
+      finding({
+        scanner: "trivy",
+        ruleId: `CVE-${i}`,
+        severity: "critical",
+        path: "package-lock.json",
+        package: { name: "lodash", version: "1.0.0", ...(i > 0 && { fixedIn: "2.0.0" }) },
+      }),
+    );
+    const report = toMarkdown(
+      result({ findings: [...vulnerable, finding({ ruleId: "open-redirect", severity: "low" })] }),
+    );
+    expect(report.indexOf("open-redirect")).toBeLessThan(report.indexOf("## Dependencies"));
+    expect(report).toContain("60 advisories in 1 package(s).");
+    expect(report).toContain(
+      "| critical | lodash | 1.0.0 | CVE-0 (no fix); CVE-1 (fixed in 2.0.0)",
+    );
+    expect(report).toContain("+50 more | package-lock.json:1 |");
+    expect(report.match(/^### /gm)).toHaveLength(1);
+  });
+
+  it("stops at 50 packages and says how many are left", () => {
+    const many = Array.from({ length: 52 }, (_, i) =>
+      finding({ ruleId: `CVE-${i}`, package: { name: `p${i}`, version: "1.0.0" } }),
+    );
+    const report = toMarkdown(result({ findings: many }));
+    expect(report).toContain("…and 2 more package(s), see security.sarif");
+    expect(report).not.toContain("## Code and secrets");
+  });
+
   it("stops at 50 findings and says how many are left", () => {
     const many = Array.from({ length: 53 }, (_, i) => finding({ ruleId: `r${i}` }));
     const report = toMarkdown(result({ findings: many }));

@@ -74,9 +74,11 @@ added above, or a new indentation, does not make it new. It does become new when
   or removes punctuation such as a trailing comma;
 - the file is renamed.
 
-Two identical matches of the same rule in one file are one finding (the scanner's line says how many
-duplicates were dropped), so accepting one accepts both, a copy added later included. A vulnerable
-dependency is identified by advisory and package name, whatever the version or lockfile.
+Alike matches of a rule in one file are told apart by their order, so a copy of an accepted line is a
+new finding. Order is all that separates them: a copy added **above** the accepted one takes its
+place, and the report points at the one below. A vulnerable dependency is identified by advisory and
+package name, whatever the version or lockfile (the scanner's line says how many duplicates were
+dropped).
 
 ## Reports
 
@@ -84,7 +86,8 @@ Written to `.review/` (`reportDir`), which gets a `.gitignore` when the scan cre
 
 - `security.sarif`: SARIF 2.1.0, for code scanning and editor viewers. One run per scanner that
   completed; accepted findings are marked as suppressed.
-- `security.md`: counts, the new findings worst first (50 at most), and the scanners that did not
+- `security.md`: counts, then the new findings worst first: those in the code and the secrets (50 at
+  most), then the dependencies, one row per package (50 at most). Last, the scanners that did not
   complete. The `reviewer` agent reads it.
 
 Secrets Gitleaks finds are replaced by `REDACTED` everywhere, and Semgrep rules about credentials
@@ -145,7 +148,7 @@ yours.
 
 | | Result |
 |---|---|
-| Time | 17 s the first run, about 7 s on later ones |
+| Time | 7 to 17 s |
 | Findings | 124: 11 critical, 65 high, 39 medium, 9 low |
 | By scanner | Trivy 96 (35 packages, 94 with a fix), Semgrep 25, Gitleaks 3 |
 | Failing the default gate | 76, of which 66 are dependencies |
@@ -153,7 +156,7 @@ yours.
 | After `--update-baseline` | 0 new, exit 0 |
 | After Prettier rewrote 23 files | 118 of 124 still accepted; 6 medium cookie findings came back as new |
 | A new `eval` on a branch, `--changed-only` | caught, exit 1, 5.5 s |
-| A copy of an accepted line, elsewhere in the same file | **not reported** (see above) |
+| A copy of an accepted line, in the same handler | caught, exit 1 |
 
 **Against what NodeGoat plants.** Reading its code gives 20 weaknesses outside dependencies. The
 scan reported 4: the `eval` injection, the open redirect, the session cookie settings and the
@@ -166,6 +169,8 @@ committed private key. Only the `eval` and the key fail the default gate.
   check, plain-text passwords and personal data, user enumeration, weak password rule, session
   fixation.
 - Adding `p/javascript`, `p/security-audit` or `p/expressjs` found none of them.
+- The `eval` rule fires inside an Express handler. The same line in a helper function that only takes
+  `req` was not reported.
 
 **Noise in the code findings.** Of the 28 from Semgrep and Gitleaks, about 10 are worth acting on,
 5 are debatable (commented-out password hashes, keys of a test tool) and 13 are noise for this app
@@ -173,8 +178,6 @@ committed private key. Only the `eval` and the key fail the default gate.
 
 **Known limits seen in this run.**
 
-- `security.md` stops at 50 findings, and dependencies took 40 of them: the open redirect and the
-  cookie findings are only in the SARIF file.
 - Trivy reported 12 more installed copies of advisories already listed (another version of the same
   package); only one version of each is shown.
 - Semgrep could not fully analyse 10 HTML templates.
